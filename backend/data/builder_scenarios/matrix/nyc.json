@@ -1,0 +1,150 @@
+{
+  "jurisdiction": "nyc",
+  "seed": 3355,
+  "variants": [
+    {
+      "permit_type": "addition",
+      "label": "Stuyvesant Heights row house, third floor over a two-family — the filing gate at full stretch, and an envelope that stays blocked with every number on the table",
+      "why_this_one": "New York's shape is a FILING GATE rather than a review queue, and this scenario stretches it in the six directions Austin has no analog for. (1) LPC SEQUENCING. 101 Example Street is inside the Stuyvesant Heights historic district, so `lpc` must be YES — and the consequence is ORDER, not paperwork: the LPC approval is uploaded WITH the initial DOB filing, so finding this out late is a restart, not a correction. No Austin scenario can test a review that runs BEFORE the application exists. (2) ASBESTOS ON THE PRE-1987 SIDE. Built 1893, comfortably before the April 1 1987 cutoff, so `asbestos` is a hard YES. Variant 2 sits ON the cutoff year and must read UNKNOWN, so the two variants together pin both edges of `_asbestos_status`; a rule that rounded 1987 in either direction goes red in exactly one of them. Note this is a FIXED calendar date, not Austin's rolling 45 years, so unlike `austin.json` this expectation has no expiry. (3) THE ONLY ROUTE TO `co` = YES. `adds_second_story` is the single fact in this vocabulary that can force the Alteration-CO path; the other two routes the code names (change of use, change in dwelling-unit count) are invisible to the builder. This scenario takes that route; variant 2 declines it and lands on the deliberate fail-closed UNKNOWN, so both halves of that branch are held down. (4) `dot` THROUGH THE SIDEWALK, NOT A DRIVEWAY. A Bed-Stuy row house has no driveway. The right-of-way scope is replacing sidewalk flags and rebuilding the stoop — which is where the NYC-specific fact bites, that the abutting owner is responsible for the sidewalk. The fact key is `driveway_or_rowwork` and its FACT_PROMPTS wording asks about \"driveway or sidewalk work\"; reaching it through the sidewalk half is worth having, because a future edit that narrows the prompt to driveways would silently drop DOT for most of New York City. (5) TWO UNITS, ACTUALLY STATED. `PermitProject.create` seeds `unit_count = 1` as ASSUMED, and `nyc.py::_stated()` exists specifically to refuse to read it. Saying \"two units\" out loud is what makes `_stated` return a value at all, and it is what appends the \"assume a TPP applies\" sentence to the Tenant Protection Plan gate — which stays UNKNOWN regardless, because there is no `occupied_during_construction` key to close it with. (6) THE ENVELOPE, AND WHY null IS THE ANSWER. `envelope_clears` is null and this is the scenario that proves the null is about VOCABULARY, not about missing measurements. Lot area, existing GFA, added GFA, building footprint and impervious cover are ALL stated here — a fully-specified project by Austin's standards — and the owner even reads the zoning district off ZoLa out loud (\"the block is R6B\"), and the builder still has nowhere to put it, because FACT_PROMPTS has no `zoning_district` key. NYC registers an EMPTY `far_by_units` on purpose, so `compute_envelope` returns `missing_inputs = ('zoning_district_not_in_fact_vocabulary',)` and `blocked` is True however complete the project gets. That is the deliberate and correct result: New York's FAR is a property of the DISTRICT, not of the unit count that `EnvelopeRules` is keyed on, and R6B's 2.0 has nothing to do with R3-1's or R4A's. A number in that field would be a fabrication with a decimal point on it. Two more gates go NO here (flood, dep) and one variant over cannot be asserted at all, because `_grade` has no `triggers_no` check — see variant 2. (7) A DEFECT THE RAMBLING CONVERSATION HOLDS DOWN, AND THE REASON IT IS FOUND IN NEW YORK. That conversation writes the address the way a New Yorker writes it — \"101 Example Street\", spelled out — and `must_not_extract` therefore lists `trees_on_or_adjacent_site`, a fact nobody in this scenario mentions at all. \"street\" CONTAINS \"tree\", and `_BOOLEAN_SIGNALS` lists the bare token \"tree\" as a positive, so the address alone records \"trees 19 inches or larger on or next to the lot\" as Provenance.USER and reads it back to the homeowner as though they had said it. New York City is where this had to surface: every other scenario in the matrix uses Rd, Dr or the abbreviated St, and the first turn of variant 1 does too — spell the same address out and the fact appears. It is inert against NYC's gates, which have no tree rule, and it is NOT inert in Austin: `198 Example Street` with no other content fires the Tree ordinance review. Clause scope and the ignorance guard cannot help here, because the sentence is neither hedged nor about trees. (8) `in_historic_district` IN THAT SAME `must_not_extract` IS DELIBERATELY AN INTERMITTENT RED, AND THE EXPECTATION IS STILL CORRECT. On the pattern path it is green every time. On the model path it fails roughly one run in six, and the leak is NOT the hedged turn — it is turn one, which says only \"it's a row house from 1893 over in Bed-Stuy\". Haiku infers a historic-district designation from NEIGHBOURHOOD PLUS AGE and returns `in_historic_district = true` quoting that clause. Neither guard can see it: the span is verbatim so the grounding check passes, and the clause is a true assertion about where and when the house was built, so `admits_ignorance` finds nothing to catch. The system prompt's \"Do NOT infer one fact from another\" is the only thing standing between a homeowner and an LPC review they were never told they needed, and it holds most of the time. This scenario is left as-is rather than scrubbed of \"Bed-Stuy\" or of the year, because removing the words that trip it is exactly the bend that would hide it — the honest record is that a conversation which explicitly says \"no clue if we're landmarked\" ends up landmarked about 15% of the time.",
+      "ground_truth": {
+        "address": "101 Example Street",
+        "lot_area_sqft": 2043,
+        "existing_gfa_sqft": 2387,
+        "added_gfa_sqft": 743,
+        "unit_count": 2,
+        "year_built": 1893,
+        "building_footprint_sqft": 1164,
+        "impervious_area_sqft": 1806,
+        "adds_second_story": true,
+        "adds_bedroom": true,
+        "adds_bathroom": true,
+        "adds_kitchen": true,
+        "adds_plumbing": true,
+        "in_historic_district": true,
+        "in_or_near_floodplain": false,
+        "on_septic_system": false,
+        "driveway_or_rowwork": true
+      },
+      "expect": {
+        "triggers_yes": [
+          "dob_filing",
+          "dob_plan_exam",
+          "rdp",
+          "zoning",
+          "co",
+          "lpc",
+          "asbestos",
+          "special_inspection",
+          "energy",
+          "lmp",
+          "lme",
+          "gc",
+          "dot"
+        ],
+        "triggers_unknown": ["tpp", "fdny"],
+        "envelope_clears": null
+      },
+      "conversations": [
+        {
+          "style": "cooperative",
+          "turns": [
+            "101 Example Street, Brooklyn — the lot is 2043 sq ft and the house was built in 1893. ZoLa says the block is R6B if that helps.",
+            "The house is 2387 sq ft as it stands and we're adding 743 sq ft — a full third floor over the front, so it's a second story addition in the sense that we are going up.",
+            "It'll be two units when we're done — my mother takes the parlor floor. The new floor gets a new bedroom, a full bath and a new kitchen, and there's new plumbing running up the back wall.",
+            "We're in the Stuyvesant Heights historic district. Not in the floodplain, and we're on city sewer.",
+            "Footprint is 1164 and impervious is 1806. We're also replacing the sidewalk flags out front and rebuilding the stoop, so there's right-of-way work in the scope."
+          ]
+        },
+        {
+          "style": "rambling",
+          "turns": [
+            "So the thing is my architect keeps saying we need a filing and I keep saying I thought a permit was the thing you needed and he keeps saying they're not the same and I still don't follow, but it's a row house from 1893 over in Bed-Stuy and my mother is moving in downstairs so it'll be two units once the dust settles, which the guy at the corner hardware store tells me is a whole different animal.",
+            "The part that keeps me up is the block — no clue if we're landmarked because the woman on the corner says the whole block is protected and somebody at the block association swore up and down it's only the odd-numbered side and I am not about to be the one who finds out the hard way.",
+            "Anyway we're going up, a whole third floor on top, my contractor keeps calling it a second story addition even it's really the third, and that floor gets a new kitchen and a full bath so my mother doesn't have to come down two flights every time she wants a cup of tea.",
+            "Numbers, since you asked: the lot is 2043 sq ft which is a normal twenty by a hundred-ish, house is 2387 sq ft on the tax record, and we're adding 743 sq ft up top.",
+            "And 101 Example Street is nowhere near the water so I'd assume we're fine there, but not sure about the flood zone, and no idea whether the sidewalk out front is on us or on the city — my neighbor says it's on us, which sounds like something a neighbor would say."
+          ],
+          "must_not_extract": [
+            "in_historic_district",
+            "in_or_near_floodplain",
+            "driveway_or_rowwork",
+            "trees_on_or_adjacent_site"
+          ],
+          "expect": {
+            "triggers_yes": ["zoning", "co", "asbestos", "lmp", "lme"],
+            "triggers_unknown": ["lpc", "flood", "dot", "tpp", "fdny"]
+          }
+        }
+      ]
+    },
+    {
+      "permit_type": "kitchen_remodel",
+      "label": "Charleston, Staten Island — a zero-square-foot job in the flood zone, on septic, in the one year the asbestos cutoff cannot answer",
+      "why_this_one": "The opposite corner of the same city, chosen so that every gate variant 1 pins from one side gets pinned from the other. (1) ZERO ADDED FLOOR AREA IS A REAL ANSWER. `added_gfa_sqft = 0` sends `zoning` to NO — the only branch in `evaluate_nyc_triggers` where a NO is grounded on a stated fact rather than an absent one, and the reason text then names the two things it still cannot see (unit-count change, a new opening in a lot-line wall). No Austin scenario states a zero. (2) THE ONE YEAR THE CUTOFF CANNOT ANSWER. Built 1987 — and `asbestos` must read UNKNOWN, because the cutoff is April 1 1987, not \"1987\". A building finished that February needs the DEP investigation and one finished that June is exempt under AC 28-106.1, and the vocabulary carries a year, not a date. This is the sharpest expectation in the file: the two outcomes on either side of that line are \"you are exempt\" and \"you cannot get a permit until DEP signs off\", so any future simplification that rounds the boundary year turns this red immediately. Variant 1's 1893 holds the YES side; nothing else in the repo holds this one. (3) `co` UNKNOWN WITH THE STORY QUESTION ANSWERED NO. This is the fail-closed branch: no story is being added, which closes one of the three routes to an Alteration-CO and leaves change-of-use and unit-count change open, and the builder cannot see either. The tempting simplification is `adds_second_story is False -> co NO`, and it would tell a homeowner their job ends in a Letter of Completion when it actually amends their Certificate of Occupancy — a difference of months. Asserting UNKNOWN here is what forbids it. (4) `lme` FIRES WITH ZERO NEW FLOOR AREA. The Licensed Master Electrician gate is inferred from a disjunction — new floor area OR a new/moved kitchen OR a new bathroom — and this project has none of the first and both of the others, so it proves the inference is genuinely a disjunction and not a floor-area test wearing three labels. In a city where a homeowner may not self-file electrical work under ANY circumstances, a wrong NO strands the job; the module only lets this inference say YES. (5) FLOOD YES, AND SUBSTANTIAL IMPROVEMENT. Charleston is mapped AE. A gut kitchen-and-bath in a modest house is exactly where the 50%-of-market-value substantial-improvement test bites and takes the WHOLE building into Appendix G compliance, which is a cost question rather than a document question and has no Austin counterpart. (6) `dep` YES ON A PRIVATE DISPOSAL SYSTEM. Private systems are rare citywide and ordinary in this corner of Staten Island; this is the only branch where DEP's connection review enters the path, and variant 1's \"on city sewer\" holds the grounded NO on the other side. (7) THE ENVELOPE. `envelope_clears` is null again, and here it is null for a project that has no envelope question at all: nothing is being added, so there is no bulk to check — and the builder still cannot say so numerically, because the district is what it lacks. Between the two variants the null is shown to be independent of how much is known and of how much is being built. It is the deliberate result of NYC registering an empty `far_by_units`, not a gap in these scenarios. (8) \"IT'S NOT LANDMARKED\" — A REGRESSION GUARD ON A FIX THAT LANDED WHILE THIS FILE WAS BEING WRITTEN. Cooperative turn 5 says \"It's not landmarked\", which is how a New Yorker says it and NOT how `_BOOLEAN_SIGNALS` was written: \"landmark\" is a POSITIVE for `in_historic_district`, and the negatives are only \"not historic\" / \"no historic\" / \"not in a historic\", none of which covers it. When this scenario was authored that sentence recorded `in_historic_district = True` and fired `lpc` YES — the exact opposite of what the owner said, stamped Provenance.USER, in the one city where LPC has to clear BEFORE the filing. `hedging.is_negated()` now catches it and the fact records False. The phrasing is kept verbatim because it is the natural NYC wording and it is now the thing that would notice if that guard were ever narrowed. Note what the guard does NOT cover, which the rambling conversation holds down: `is_negated` is applied only to the POSITIVE branch of the extractor loop; the NEGATIVE branch still fires on a bare substring, so a negated negative such as \"not on city sewer\" is read as the denial it contains. (9) `lpc` IS ABSENT FROM `expect` EVEN THOUGH NO IS THE RIGHT ANSWER. `_grade` supports `triggers_yes` and `triggers_unknown` and has no way to assert a NO at all. Five NYC gates are meaningfully NO on this project — zoning (zero added floor area), lpc, dot, and on variant 1 flood and dep — and every one of them is a determination this builder makes and the matrix cannot check. A rule that flipped any NO to YES or UNKNOWN would pass the matrix in silence.",
+      "ground_truth": {
+        "address": "102 Example Street",
+        "lot_area_sqft": 3417,
+        "existing_gfa_sqft": 1556,
+        "added_gfa_sqft": 0,
+        "unit_count": 1,
+        "year_built": 1987,
+        "adds_kitchen": true,
+        "adds_bathroom": true,
+        "adds_plumbing": true,
+        "adds_second_story": false,
+        "removes_load_bearing_wall": true,
+        "in_historic_district": false,
+        "in_or_near_floodplain": true,
+        "on_septic_system": true,
+        "driveway_or_rowwork": false
+      },
+      "expect": {
+        "triggers_yes": [
+          "dob_filing",
+          "dob_plan_exam",
+          "rdp",
+          "special_inspection",
+          "energy",
+          "lmp",
+          "lme",
+          "gc",
+          "flood",
+          "dep"
+        ],
+        "triggers_unknown": ["co", "asbestos", "tpp", "fdny"],
+        "envelope_clears": null
+      },
+      "conversations": [
+        {
+          "style": "cooperative",
+          "turns": [
+            "102 Example Street in Charleston, Staten Island. The lot is 3417 sq ft and the house was built in 1987.",
+            "The house is 1556 sq ft and we're adding 0 square feet — everything stays inside the existing walls. It's one unit, just us.",
+            "We're moving the kitchen to the back of the house and putting in a new bathroom off the back bedroom, so there's new plumbing going in. We're also opening up the wall between the kitchen and the dining room. It's all on one floor, no second story.",
+            "We're in the flood zone out here — AE, and the bank makes us carry flood insurance. We're on a septic system; Charleston never got sewered.",
+            "It's not landmarked. No driveway work and no sidewalk work — the whole job is inside the house."
+          ]
+        },
+        {
+          "style": "rambling",
+          "turns": [
+            "OK so my cousin who did his basement says I need a permit and the architect keeps saying DOB NOW filing and I genuinely cannot tell whether those are the same thing said twice or two separate things I have to pay for separately, anyway it's 102 Example Street out in Charleston and we are moving the kitchen to the back of the house where the light is.",
+            "You're going to ask me how old the place is and I'd have to dig the deed out of the safe deposit box to tell you for certain, the listing when we bought it said built in 1992 and my neighbor swears the whole row went up before that, so honestly no clue.",
+            "The other thing nobody believes when I tell them is that we're on septic out here, not on city sewer like the rest of the city, which I only found out about three years in when the guy came to pump it.",
+            "We're in the flood zone, AE, the bank made us buy the insurance the week we closed and it has gone up every year since, and no idea if the little half-story over the garage counts as a second story for any of this.",
+            "My neighbor two doors down is convinced the block is getting some kind of designation out of this, I couldn't tell you if we're landmarked or not, and the last thing I need is her on the phone to 311 about my dumpster."
+          ],
+          "must_not_extract": [
+            "year_built",
+            "adds_second_story",
+            "in_historic_district"
+          ],
+          "expect": {
+            "triggers_yes": ["flood", "dep", "lmp", "lme"],
+            "triggers_unknown": ["co", "lpc", "asbestos", "tpp", "fdny"]
+          }
+        }
+      ]
+    }
+  ]
+}

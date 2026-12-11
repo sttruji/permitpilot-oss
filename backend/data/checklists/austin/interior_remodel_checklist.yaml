@@ -1,0 +1,238 @@
+# Austin, TX — Interior Remodel submittal checklist (kitchen + bathroom)
+#
+# Sources:
+#   - Residential Interior Remodel Permit Application
+#     https://www.austintexas.gov/sites/default/files/files/Development_Services/RES_ResidentialInteriorRemodelPermitApplication.pdf
+#   - Building Criteria Manual 4.4.0 (floor plan content)
+#   - City Code Ch. 25-12: 2024 IRC, 2023 NEC, 2024 UPC, 2024 UMC, 2024 IECC
+#
+# Austin treats kitchen and bathroom remodels as one permit type ("Interior
+# Remodel"), 5-business-day review. The defining Austin behaviour is the
+# separate TRADE PERMIT system: electrical, plumbing, mechanical and fire
+# sprinkler are their own permits pulled by licensed trade contractors, and
+# declaring them on the application is what lets them issue alongside the
+# building permit.
+#
+# Deliberately absent (San José-only): Title 24 §150.0(k) lighting, CF1R-ALT,
+# CALGreen / SB 407 fixture flow rates, SJ minor-vs-major online permit fork.
+
+documents:
+  - id: permit_application
+    name: "Residential Interior Remodel Permit Application"
+    aliases:
+      - permit application
+      - interior remodel
+      - remodel application
+      - building permit application
+    required: always
+    severity: critical
+    description: >
+      Filed via the Interior Remodel web form in AB+C. Must describe the scope
+      and mark the "Trade Permits Required" selection for every trade involved.
+
+  - id: trade_permit_declaration
+    name: "Trade Permits Declaration (electrical / plumbing / mechanical)"
+    aliases:
+      - trade permit
+      - trade permits required
+      - electrical permit
+      - plumbing permit
+      - mechanical permit
+      - licensed electrician
+      - licensed plumber
+    required: always
+    severity: critical
+    description: >
+      Austin issues trade permits separately from the building permit.
+      Declaring the trade scope at application time allows them to be issued
+      together; omitting it means applying separately afterwards. This is the
+      most common avoidable delay on Austin interior remodels.
+
+  # ── The existing/proposed pair is TWO items, not one ──────────────────────
+  #
+  # These were a single checklist entry until 2026-08-17. A generated packet
+  # that dropped the existing-conditions plan and kept the proposed one scored
+  # as complete: the alias scan matched "floor plan" off the sheet that WAS
+  # there, and the half that was missing left no gap for it to find. One slot
+  # covering two deliverables can only ever answer "at least one of these".
+  #
+  # The existing-conditions aliases below were chosen against real plan sets,
+  # not invented. Real drawings almost never title a sheet "Floor Plan —
+  # Existing"; they carry the distinction in a demolition sheet or a wall
+  # legend ("EXISTING WALL / NEW / TO BE DEMOLISHED", "(E)" notation). Matching
+  # on sheet titles alone would have flagged correct packets.
+  #
+  # `existing and proposed` is deliberately NOT an alias. It appears in the
+  # general notes of new-construction ADU sets that have no existing plan at
+  # all, so it matches packets it should not.
+  - id: floor_plan_proposed
+    name: "Floor Plan — Proposed"
+    aliases:
+      - floor plan
+      - floor plans
+      - proposed floor plan
+      - first floor plan
+      - second floor plan
+      - new floor plan
+    required: always
+    severity: critical
+    description: >
+      Per BCM 4.4.0: scale, room labels, wall measurements, ceiling heights,
+      doors and windows with sizes or a schedule, smoke and CO detector
+      locations, plumbing fixture locations, handrail/guardrail locations, and
+      room square footages. Hand-drawn is acceptable if legible, to scale and
+      complete.
+
+  - id: floor_plan_existing_conditions
+    name: "Floor Plan — Existing Conditions"
+    aliases:
+      - existing floor plan
+      - existing floor plans
+      - existing conditions plan
+      - demolition plan
+      - demolition floor plan
+      - demo plan
+      - existing wall
+      - existing walls
+      - existing to remain
+      - "(e) wall"
+      - line of existing
+      - to be demolished
+      - walls to be removed
+      - as-built plan
+    required: always
+    severity: critical
+    description: >
+      The layout before the remodel. Required whenever walls, windows, doors
+      or fixtures change — which is the definition of a remodel. A demolition
+      plan satisfies this where it shows the existing layout.
+
+  - id: scope_of_work
+    name: "Written Scope of Work"
+    aliases:
+      - scope of work
+      - project description
+      - narrative
+    required: always
+    severity: high
+    description: >
+      Plain description of what is being altered. Austin exempts like-for-like
+      cosmetic work (paint, carpet); the permit is triggered by touching
+      structural, electrical, plumbing or mechanical systems, so the scope
+      statement is what establishes which reviews apply.
+
+  - id: electrical_plan
+    name: "Electrical Plan / Panel Schedule (2023 NEC)"
+    aliases:
+      - electrical plan
+      - panel schedule
+      - circuit
+      - receptacle
+      - gfci
+      - afci
+      - load calculation
+    required: conditional
+    condition: atx_trade_permits_required
+    severity: high
+    description: >
+      New or altered circuits with AFCI and GFCI protection and receptacle
+      spacing per the 2023 NEC as adopted by Austin. Note the adopted edition
+      differs from California's — a plan drawn to CEC requirements is not
+      automatically compliant.
+
+  - id: plumbing_plan
+    name: "Plumbing Plan (2024 UPC)"
+    aliases:
+      - plumbing plan
+      - fixture
+      - dwv
+      - water supply
+      - fixture relocation
+      - riser diagram
+    required: conditional
+    condition: kb_fixture_relocation
+    severity: high
+    description: >
+      Fixture layout with supply and DWV routing per the 2024 UPC as adopted.
+      Relocating a toilet, tub, shower or vanity requires a plumbing trade
+      permit and its own inspections.
+
+  - id: mechanical_plan
+    name: "Mechanical / Ventilation Plan (2024 UMC)"
+    aliases:
+      - mechanical plan
+      - hvac
+      - exhaust fan
+      - range hood
+      - ductwork
+      - ventilation
+    required: conditional
+    condition: atx_trade_permits_required
+    severity: medium
+    description: >
+      Exhaust and ventilation for the remodeled space — bath exhaust, kitchen
+      range hood, and any HVAC modification or duct extension, per the 2024
+      UMC as adopted.
+
+  - id: structural_details
+    name: "Structural Details for Wall Removal"
+    aliases:
+      - structural
+      - beam
+      - header
+      - load bearing
+      - bearing wall
+      - engineer
+    required: conditional
+    condition: structural_modifications
+    severity: critical
+    description: >
+      Beam/header sizing and support path where a bearing wall is removed or an
+      opening is widened. Engineer-sealed where outside prescriptive tables.
+
+  - id: energy_compliance_iecc
+    name: "2024 IECC Compliance for Altered Envelope"
+    aliases:
+      - energy compliance
+      - iecc
+      - insulation
+      - u-factor
+      - window schedule
+    required: conditional
+    condition: kb_window_door_change
+    severity: medium
+    description: >
+      Required when the remodel alters the thermal envelope (new or resized
+      windows/doors, exposed exterior wall cavities). Austin's energy path is
+      the 2024 IECC — not Title 24 or a CF1R-ALT form.
+
+  - id: gas_piping
+    name: "Gas Piping Plan / Isometric"
+    aliases:
+      - gas line
+      - gas piping
+      - gas isometric
+      - fuel gas
+      - gas range
+    required: conditional
+    condition: kb_gas_work
+    severity: high
+    description: >
+      New, relocated or extended fuel-gas piping with pipe sizing and appliance
+      demand, per the adopted fuel gas provisions.
+
+  - id: historic_review_documentation
+    name: "Historic Review Documentation (structure 45+ years old)"
+    aliases:
+      - historic
+      - historic district
+      - historic review
+      - preservation
+      - year built
+    required: conditional
+    condition: atx_structure_45_years_or_older
+    severity: medium
+    description: >
+      Interior-only work is often cleared quickly, but Austin still routes
+      applications on structures 45 years or older to Historic Preservation.
+      Provide the construction date so the review is not a surprise.

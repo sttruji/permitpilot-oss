@@ -1,0 +1,295 @@
+# San José Residential Electrical Panel / Service Upgrade — Required Document Checklist
+#
+# Permit type: electrical_panel_upgrade (Phase 7, 2026-07-02).
+# Covers: like-for-like main panel replacement, service ampacity upgrades
+# (100A→200A), meter-main combo swaps, panel/service relocations, subpanel
+# additions, and EV-charger- or solar-driven upgrades.
+#
+# San José permit path (research 2026-07-02, 2025 CEC / NEC 2023 basis,
+# effective for applications on/after 2026-01-01):
+#   - "Service Change/Survey up to 400 Amps" is an INSTANT ONLINE permit at
+#     SJPermits.org with no plans required — but only for like-for-like
+#     replacements in the same location with no alterations to exterior
+#     finishes. An ampacity increase alone does not force plan review.
+#   - Escalation to plan review (SJePlans): panel/service RELOCATION,
+#     exterior finish alterations, service >400A, or undergrounding.
+#   - PG&E "Your Projects" application is required whenever service
+#     conductors / meter / ampacity change — not a city submittal document,
+#     but a de facto completion blocker (PG&E disconnect → city inspection →
+#     meter release → PG&E reconnect).
+#
+# Research sources (Phase 1, 2026-07-02):
+#   - SJ Electrical Service Panel Upgrades page (updated 04/15/2026):
+#     https://www.sanjoseca.gov/businesses/development-services-permit-center/start-your-project/single-family-duplex-properties/electrical-service-panel-upgrades
+#   - SJ Online Building Permits eligibility table:
+#     https://www.sanjoseca.gov/business/development-services-permit-center/online-permits-at-sjpermits-org/building-online-permits
+#   - SJ Electrical Projects page (updated 03/30/2026):
+#     https://www.sanjoseca.gov/businesses/development-services-permit-center/start-your-project/electrical-projects
+#   - SJ Bulletin #260 — Electrical Service Panel Upgrades (PDF):
+#     https://www.sanjoseca.gov/home/showdocument?id=25985
+#   - PG&E panel upgrade roadmap (PDF):
+#     https://www.pge.com/assets/pge/docs/clean-energy/building-electrification/pge-electrical-panel-upgrade.pdf
+#   - PG&E Greenbook (2026 edition — meter 48"–75" height):
+#     https://www.pge.com/en/account/service-requests/building-and-renovation/greenbook-manual-online.html
+#   - Palo Alto Residential Main Panel Replacement checklist (≤225A analog):
+#     https://www.paloalto.gov/files/assets/public/v/7/development-services/building-division/checklists/simplified/res-electric-service-225-amps-1.pdf
+#   - 2025 California Electrical Code (NFPA 70-2023 base):
+#     https://up.codes/viewer/california/ca-electric-code-2025
+#
+# required: always | conditional
+# condition: key evaluated by tools/checklist_tools.evaluate_condition —
+#            electrical-panel keys (ep_*) are short-circuited by the
+#            electrical_panel_agent state flags BEFORE corpus keyword scans.
+# severity: critical | high | medium
+
+documents:
+  # ── Always Required ─────────────────────────────────────────────────────────
+
+  - id: permit_application
+    name: "Electrical Permit Application"
+    aliases:
+      - permit application
+      - electrical permit
+      - service change permit
+      - building permit application
+      - application for permit
+      - sjpermits
+    required: always
+    severity: critical
+    description: >
+      City of San José electrical permit — "Service Change/Survey up to
+      400 Amps" is issued instantly online at SJPermits.org for
+      like-for-like replacements in the same location; relocations,
+      exterior finish changes, and services over 400A require an SJePlans
+      plan-review application instead.
+
+  - id: panel_equipment_spec
+    name: "Panel / Service Equipment Specification"
+    aliases:
+      - panel schedule
+      - panel specification
+      - equipment specification
+      - spec sheet
+      - cut sheet
+      - load center
+      - meter main
+      - main breaker
+      - breaker schedule
+    required: always
+    severity: high
+    description: >
+      Make, model, ampacity, and AIC rating of the proposed service
+      equipment (panel or meter-main combo), with a breaker schedule.
+      Breakers must be listed for the panel per the label (CEC 110.3(B))
+      and interrupting ratings must meet or exceed the utility available
+      fault current (110.9/110.10); services over 225A need a utility
+      fault-current letter before meter release.
+
+  - id: emergency_disconnect_note
+    name: "Outdoor Emergency Disconnect (CEC 230.85)"
+    aliases:
+      - emergency disconnect
+      - "230.85"
+      - outdoor disconnect
+      - service disconnect
+      - disconnect location
+    required: always
+    severity: medium
+    description: >
+      One- and two-family dwellings must have an outdoor, readily
+      accessible emergency disconnect with the required marking whenever
+      service equipment is installed or replaced (CEC 230.85). Packets for
+      interior (garage) panels fed from an exterior meter socket routinely
+      miss this — show the disconnect location and labeling.
+
+  - id: surge_protection_note
+    name: "Surge Protective Device (CEC 230.67)"
+    aliases:
+      - surge protect
+      - surge protective device
+      - spd
+      - type 2 spd
+      - type 1 spd
+      - "230.67"
+    required: always
+    severity: medium
+    description: >
+      CEC 230.67 — a Type 1 or Type 2 SPD is mandatory whenever service
+      equipment serving a dwelling unit is replaced. Note the SPD on the
+      equipment spec or plans.
+
+  - id: grounding_bonding_notes
+    name: "Grounding Electrode & Bonding Notes"
+    aliases:
+      - grounding electrode
+      - ground rod
+      - ufer
+      - gec
+      - grounding electrode conductor
+      - water bond
+      - bonding jumper
+      - intersystem bonding
+    required: always
+    severity: medium
+    description: >
+      Service replacement brings the grounding electrode system to current
+      code: metal water pipe cannot be the sole electrode (CEC 250.53),
+      GEC sized per Table 250.66 (#4 Cu at 200A), water and gas piping
+      bonded (250.104), intersystem bonding termination provided. San José
+      requires documented ≤25-ohm resistance before final when a single
+      ground rod is used.
+
+  - id: smoke_co_verification
+    name: "Smoke / CO Alarm Verification"
+    aliases:
+      - smoke alarm
+      - smoke detector
+      - carbon monoxide
+      - co alarm
+      - self-certification
+      - alarm affidavit
+    required: always
+    severity: medium
+    description: >
+      State law requires smoke/CO alarm verification on every residential
+      alteration permit. Panel swaps with no interior final can use the
+      self-certification affidavit — it must be in the permit jacket
+      before sign-off.
+
+  - id: pge_coordination
+    name: "PG&E Service Application / Coordination"
+    aliases:
+      - pg&e
+      - pge
+      - your projects
+      - utility application
+      - meter release
+      - service application
+      - greenbook
+    required: always
+    severity: medium
+    description: >
+      Any change to service conductors, meter, ampacity, or location
+      requires a PG&E "Your Projects" application. Sequence: PG&E
+      disconnect → panel work → city inspection + meter release → PG&E
+      reconnect (owner calls PG&E no sooner than 2 p.m. the day after
+      inspection). Meter center must land 48"–75" above grade per the
+      PG&E Greenbook.
+
+  # ── Conditionally Required ──────────────────────────────────────────────────
+
+  - id: load_calculation
+    name: "Electrical Load Calculation (CEC 220.83 / 220.87)"
+    aliases:
+      - load calculation
+      - load calc
+      - service load
+      - "220.83"
+      - "220.87"
+      - demand calculation
+      - connected load
+    required: conditional
+    condition: "ep_load_calc_required"
+    severity: high
+    description: >
+      Required when the upgrade adds load (EV charger, ADU, electrification
+      appliances) — CEC 220.83 (existing dwelling addition method) or
+      220.87 (metered-demand method). San José requires the calc for EVSE
+      permits when the existing panel is 125A or smaller, and inspectors
+      may demand it on any upgrade adding load.
+
+  - id: single_line_diagram
+    name: "Single-Line Diagram"
+    aliases:
+      - single-line diagram
+      - single line diagram
+      - one-line diagram
+      - sld
+      - riser diagram
+      - service diagram
+    required: conditional
+    condition: "ep_plan_review_required"
+    severity: high
+    plan_sheet: true
+    description: >
+      Required on the plan-review path (relocation, service over 400A, or
+      undergrounding) — service entrance, meter, main disconnect, feeders,
+      grounding electrode system, and conductor sizes on one diagram.
+
+  - id: site_plan
+    name: "Site / Plot Plan Showing Panel Location"
+    aliases:
+      - site plan
+      - plot plan
+      - site drawing
+      - panel location
+      - site layout
+    required: conditional
+    condition: "ep_relocation"
+    severity: critical
+    plan_sheet: true
+    description: >
+      Panel or service relocation requires a site plan showing the
+      existing and proposed service locations, property lines, and
+      clearances — plus PG&E approval of the new meter location. CEC
+      110.26 working space (30" wide × 36" deep, 6'6" headroom) must work
+      at the new location.
+
+  - id: ev_circuit_details
+    name: "EV Charger Circuit Details (CEC 625)"
+    aliases:
+      - ev charger
+      - evse
+      - electric vehicle
+      - charging station
+      - level 2 charger
+      - "625.41"
+      - "625.42"
+    required: conditional
+    condition: "ep_ev_charger"
+    severity: medium
+    description: >
+      EVSE circuits are continuous loads — overcurrent protection at 125%
+      of the charger rating (CEC 625.41/625.42). Show the breaker size,
+      conductor size, and the charger's rated amperage; pair with the load
+      calculation when the panel is 125A or smaller.
+
+  - id: solar_backfeed_calc
+    name: "Solar / ESS Busbar Interconnection Check (CEC 705.12)"
+    aliases:
+      - "705.12"
+      - 120% rule
+      - backfeed
+      - backfed breaker
+      - interconnection
+      - pv breaker
+      - solar breaker
+    required: conditional
+    condition: "ep_solar_interplay"
+    severity: medium
+    description: >
+      When solar PV or ESS backfeeds the panel, the sum of the main OCPD
+      and the backfed breaker may not exceed 120% of the busbar rating
+      (CEC 705.12(B)), with the backfed breaker at the opposite end of the
+      bus. Show the busbar rating, main breaker size, and PV breaker size.
+
+  - id: exterior_finish_detail
+    name: "Exterior Finish / Weather Barrier Repair Detail"
+    aliases:
+      - stucco repair
+      - stucco patch
+      - weather barrier
+      - water-resistive barrier
+      - wrb
+      - flashing detail
+      - flush mount
+      - semi-flush
+    required: conditional
+    condition: "ep_exterior_finish_change"
+    severity: medium
+    description: >
+      Replacing a semi-flush panel with a surface-mount enclosure (or
+      relocating through an exterior wall) requires the abandoned recess
+      removed — not covered over — and the water-resistive barrier made
+      continuous per CRC R703.1. No concealed splices behind the new
+      enclosure (CEC 314.29).

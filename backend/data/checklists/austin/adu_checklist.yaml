@@ -1,0 +1,258 @@
+# Austin, TX — Additional Dwelling Unit (ADU) submittal checklist
+#
+# Sources:
+#   - HOME Amendments (Phase 1 Dec 2023, Phase 2 2024)
+#     https://www.austintexas.gov/development-services/home-amendments
+#   - Austin Development Services, Residential Plan Review
+#   - Building Criteria Manual 4.4.0; City Code Ch. 25-12 (2024 IRC / IECC)
+#   - LDC Ch. 25-2; Subchapter F; §25-8-621 / §25-8-641 (trees)
+#
+# ── How Austin ADUs differ from San José's ──
+#   - HOME Phase 1 allows up to THREE dwelling units on any SF-1/SF-2/SF-3 lot
+#     of at least 2,500 sq ft, and ELIMINATED the owner-occupancy requirement.
+#     There is therefore no Austin equivalent of San José's Form 312 Property
+#     Owner Declaration and no deed restriction to record.
+#   - There is NO JADU category. HOME eliminated the primary/secondary
+#     (accessory) use distinction and removed guest houses, on-site employee
+#     housing and accessory apartments as accessory-use categories.
+#     `jadu` is deliberately NOT registered as an Austin permit type.
+#   - FAR scales with unit count: 0.40 (1 unit) / 0.55 (2) / 0.65 (3).
+#   - Phase 2 lowered the minimum lot size for a detached ADU from 7,000 to
+#     5,750 sq ft.
+#
+# Deliberately absent (San José-only): Form 312, Form 313, deed restriction,
+# Gov. Code §66314 parking exemption, Title 24 / CF1R, CALGreen.
+
+documents:
+  - id: permit_application
+    name: "Residential Permit Application (New Construction — Additional Unit)"
+    aliases:
+      - permit application
+      - building permit application
+      - new construction
+      - additional dwelling unit
+      - adu application
+    required: always
+    severity: critical
+    description: >
+      Filed via the New Construction & Addition web form in AB+C, declaring the
+      resulting number of dwelling units on the lot (this drives the applicable
+      FAR limit). 10-business-day review.
+
+  - id: site_plot_plan
+    name: "Plot / Site Plan (to scale)"
+    aliases:
+      - site plan
+      - plot plan
+      - survey
+      - setback
+    required: always
+    severity: critical
+    description: >
+      Property boundaries, all existing and proposed structures with
+      dimensions, separation between units, distances to every property line,
+      easements, driveway, and septic location if applicable. Lot area must be
+      shown — it establishes eligibility (2,500 sq ft minimum for up to three
+      units; 5,750 sq ft minimum for a detached ADU).
+
+  - id: unit_count_far_tabulation
+    name: "Unit Count + FAR / Impervious Cover Tabulation"
+    aliases:
+      - floor to area ratio
+      - far calculation
+      - impervious cover
+      - building coverage
+      - gross floor area
+      - unit count
+      - dwelling units
+    required: always
+    severity: critical
+    description: >
+      Gross floor area of all units with the FAR calculation against the limit
+      for the resulting unit count (0.40 / 0.55 / 0.65 for one / two / three
+      units), plus building coverage (40%) and impervious cover (45%). The
+      unit-count-dependent FAR is unique to Austin post-HOME and is the item
+      most often computed against the wrong limit.
+
+  - id: floor_plans
+    name: "Floor Plans"
+    aliases:
+      - floor plan
+      - proposed floor plan
+      - unit plan
+    required: always
+    severity: critical
+    description: >
+      Per BCM 4.4.0: scale, room labels, wall measurements, ceiling heights,
+      doors and windows with sizes or a schedule, smoke and CO detector
+      locations, plumbing fixture locations, handrail/guardrail locations and
+      room square footages.
+
+  - id: exterior_elevations
+    name: "Exterior Elevations"
+    aliases:
+      - elevation
+      - elevations
+      - exterior elevation
+    required: always
+    severity: high
+    description: >
+      All elevations with existing and proposed grade, overall height, and
+      finish materials — used to check the Subchapter F tent envelope where it
+      applies.
+
+  - id: foundation_plan
+    name: "Foundation Plan and Details"
+    aliases:
+      - foundation plan
+      - slab plan
+      - pier and beam
+    required: always
+    severity: critical
+    description: >
+      Foundation plan and details for the new unit. A Structural Verification
+      Report may substitute for full structural drawings on qualifying
+      projects.
+
+  - id: framing_wind_bracing
+    name: "Framing Plan and Wind Bracing"
+    aliases:
+      - framing plan
+      - roof framing
+      - wind bracing
+      - braced wall
+    required: always
+    severity: critical
+    description: >
+      Framing plans with wind bracing / braced wall design per the 2024 IRC as
+      adopted. Austin's governing lateral load is wind, not seismic.
+
+  - id: energy_compliance_iecc
+    name: "2024 IECC Energy Compliance"
+    aliases:
+      - energy compliance
+      - iecc
+      - insulation
+      - u-factor
+      - rescheck
+    required: always
+    severity: high
+    description: >
+      Envelope assemblies, insulation R-values, fenestration U-factor and SHGC,
+      and duct/air sealing under the 2024 IECC as adopted. Austin does NOT use
+      Title 24 or CF1R forms; a CF1R in the packet indicates a plan set drawn
+      for the wrong jurisdiction.
+
+  - id: mep_plans
+    name: "Electrical / Plumbing / Mechanical Plans"
+    aliases:
+      - electrical plan
+      - plumbing plan
+      - mechanical plan
+      - panel schedule
+      - hvac
+    required: always
+    severity: high
+    description: >
+      Full trade plans for a new dwelling unit — panel schedule and load
+      calculation (2023 NEC), fixture and DWV layout (2024 UPC), equipment
+      sizing and ventilation (2024 UMC). Declare all trades on the application.
+
+  - id: tree_survey_protection
+    name: "Tree Survey and Protection Plan"
+    aliases:
+      - tree survey
+      - protected tree
+      - heritage tree
+      - critical root zone
+      - tree protection
+    required: always
+    severity: high
+    description: >
+      New construction in a rear yard is the highest-risk case for critical
+      root zone impact. Show tree locations, trunk diameters, species, CRZs and
+      protective fencing. ≥19" Protected (§25-8-621); ≥24" listed species
+      Heritage (§25-8-641, removal prohibited).
+
+  - id: austin_energy_service_application
+    name: "Austin Energy Service Planning Application (ESPA / BSPA)"
+    aliases:
+      - austin energy
+      - espa
+      - bspa
+      - electric service planning
+      - building service planning
+    required: always
+    severity: critical
+    description: >
+      A new dwelling unit means a new meter, so an ESPA is required for the new
+      address; a BSPA applies because a new structure is being added. Austin
+      Energy is a city department and this review will hold the permit.
+
+  - id: austin_water_tap
+    name: "Austin Water Tap / OSSF Documentation"
+    aliases:
+      - austin water
+      - water tap
+      - wastewater tap
+      - tap permit
+      - septic
+      - ossf
+    required: always
+    severity: high
+    description: >
+      Adding a dwelling unit commonly changes the required tap size or triggers
+      a new tap; on septic properties it triggers On-Site Sewage Facility
+      review. A revised site plan must be re-stamped by Austin Water.
+
+  # ── Conditional ───────────────────────────────────────────────────────────
+  - id: structural_calculations
+    name: "Structural Calculations or Structural Verification Report"
+    aliases:
+      - structural calculations
+      - structural verification report
+      - engineer stamped
+      - sealed calculations
+    required: conditional
+    condition: add_structural_calcs_required
+    severity: high
+    description: >
+      Engineer-sealed calculations where spans, beams or connections fall
+      outside the prescriptive IRC tables, or where the unit is above a garage.
+
+  - id: historic_review_documentation
+    name: "Historic Review Documentation (structure 45+ years old)"
+    aliases:
+      - historic
+      - historic district
+      - historic review
+      - year built
+    required: conditional
+    condition: atx_structure_45_years_or_older
+    severity: high
+    description: >
+      Austin routes applications on properties with a structure 45 years or
+      older, or in a historic district, to Historic Preservation review — very
+      common on the urban-core lots where ADUs are most attractive.
+
+  - id: floodplain_erosion_documentation
+    name: "Floodplain / Erosion Hazard Zone Documentation"
+    aliases:
+      - floodplain
+      - erosion hazard
+      - creek
+      - base flood elevation
+      - fema
+    required: conditional
+    # Gated on the FLOOD, not the envelope. This read
+    # atx_exterior_envelope_change, which every addition sets, so a lot
+    # explicitly outside the floodplain with the nearest creek half a mile
+    # away still owed this document and was penalised for not having it.
+    # The description below always said the right rule; the condition did
+    # not implement it.
+    condition: atx_in_floodplain_or_erosion_zone
+    severity: medium
+    description: >
+      Required in or within 100 ft of the 100-year floodplain, or within 100 ft
+      of a creek/stream centerline. New structures in a rear yard frequently
+      sit closer to a creek buffer than the primary dwelling does.

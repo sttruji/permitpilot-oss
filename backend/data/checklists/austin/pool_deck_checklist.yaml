@@ -1,0 +1,214 @@
+# Austin, TX — Pool and/or Uncovered Deck submittal checklist
+#
+# Sources:
+#   - Residential Pool and/or Uncovered Deck Permit Application
+#     https://www.austintexas.gov/sites/default/files/files/Development_Services/RES_ResidentialPoolAndOrUncoveredDeckPermitApplication.pdf
+#   - Interactive Guide to the Pool and/or Uncovered Deck Application
+#   - Austin Swimming Pool and Spa Code 2024 (ISPSC); 2023 NEC; 2024 IRC
+#
+# Austin combines pools and uncovered decks into ONE permit type with one
+# application form. San José permits decks on their own (Standard Plan Review)
+# and has no adopted ISPSC at all, so this checklist covers a broader scope
+# than its San José counterpart and cites a code San José does not use.
+#
+# Deliberately absent (San José-only): CRC R507 deck sections, R507.9.2
+# lateral tension tie / DTT2Z hold-downs, CRC R337 / CBC Ch. 7A WUI materials,
+# SJ Title 20 accessory-structure setbacks.
+
+documents:
+  - id: permit_application
+    name: "Residential Pool and/or Uncovered Deck Permit Application"
+    aliases:
+      - permit application
+      - pool permit
+      - deck permit
+      - uncovered deck
+      - pool application
+    required: always
+    severity: critical
+    description: >
+      Filed via the Pool/Uncovered Deck web form in AB+C. One application
+      covers both the pool and any uncovered deck in the same scope.
+
+  - id: site_plot_plan
+    name: "Site / Plot Plan (to scale)"
+    aliases:
+      - site plan
+      - plot plan
+      - survey
+      - setback
+    required: always
+    severity: critical
+    description: >
+      To-scale plan showing property boundaries, all existing structures, the
+      proposed pool location with dimensions, distances from the pool to every
+      property line, distances to the house and other structures, easements,
+      the septic system location if applicable, and the proposed fence/barrier
+      location.
+
+  - id: pool_structural_plan
+    name: "Pool Design and Engineering Plan"
+    aliases:
+      - pool plan
+      - pool structural
+      - cross section
+      - shell detail
+      - depth marking
+    required: conditional
+    condition: atx_pool_in_scope
+    severity: critical
+    description: >
+      Structural details, cross-sections, materials, depth markings, step and
+      ladder locations, and deck and footing details, per the 2024 ISPSC as
+      adopted by Austin.
+
+  - id: barrier_plan
+    name: "Barrier / Fence Plan and Details"
+    aliases:
+      - barrier
+      - pool fence
+      - safety barrier
+      - gate
+      - self-closing
+      - self-latching
+    required: conditional
+    condition: atx_pool_in_scope
+    severity: critical
+    description: >
+      Barrier at least 48 inches high with no opening admitting a 4-inch
+      sphere; gates self-closing and self-latching, opening away from the pool,
+      latch at least 54 inches above grade on the non-pool side; no climbable
+      features on the outside face. Barrier location must appear on the site
+      plan.
+
+  - id: pool_electrical_plan
+    name: "Pool Electrical Plan (bonding and GFCI)"
+    aliases:
+      - electrical plan
+      - bonding
+      - bonding grid
+      - gfci
+      - pump motor
+      - equipotential
+    required: conditional
+    condition: atx_pool_in_scope
+    severity: critical
+    description: >
+      Pump motor location, GFCI protection for all pool circuits, the
+      equipotential bonding grid using minimum 8 AWG solid copper extending
+      3 feet beyond the pool walls, lighting, conduit runs, and panel location,
+      per the 2023 NEC as adopted.
+
+  - id: deck_framing_foundation
+    name: "Deck Framing and Foundation Plans and Details"
+    aliases:
+      - framing plan
+      - deck framing
+      - foundation plan
+      - footing
+      - joist
+      - beam
+      - ledger
+    required: always
+    severity: high
+    description: >
+      Framing plans and details plus foundation plans and details for any
+      uncovered deck in the scope — footing size and depth, post and beam
+      sizing, joist spans, and attachment to the dwelling where applicable, per
+      the 2024 IRC as adopted.
+
+  - id: elevations
+    name: "Elevations"
+    aliases:
+      - elevation
+      - elevations
+      - section
+    required: always
+    severity: medium
+    description: >
+      Elevations showing finished grade, deck walking-surface height above
+      grade, and guard heights where required.
+
+  # ── Conditional ───────────────────────────────────────────────────────────
+  - id: tree_survey_protection
+    name: "Tree Survey and Protection Plan"
+    aliases:
+      - tree survey
+      - protected tree
+      - heritage tree
+      - critical root zone
+      - tree protection
+    required: conditional
+    condition: atx_protected_tree_present
+    severity: high
+    description: >
+      Pool excavation is one of the most common causes of critical-root-zone
+      damage in Austin. Show tree locations, trunk diameters, species, CRZs and
+      protective fencing. Trees ≥19" are Protected (§25-8-621); ≥24" of listed
+      species are Heritage (§25-8-641, removal prohibited).
+
+  - id: austin_energy_bspa
+    name: "Austin Energy Building Service Planning Application (BSPA)"
+    aliases:
+      - austin energy
+      - bspa
+      - building service planning
+      - espa
+    required: conditional
+    condition: atx_exterior_envelope_change
+    severity: high
+    description: >
+      Austin Energy explicitly lists swimming pools alongside new structures
+      and additions as BSPA-triggering work — pool equipment load is a service
+      question, not just an inspection item.
+
+  - id: impervious_cover_tabulation
+    name: "Impervious Cover Tabulation"
+    aliases:
+      - impervious cover
+      - impervious coverage
+      - building coverage
+      - lot coverage
+    required: conditional
+    condition: atx_subject_to_subchapter_f
+    severity: high
+    description: >
+      Pool decking and coping count toward the impervious cover cap (45% under
+      Subchapter F). A pool is one of the easiest ways to exceed it on a small
+      urban-core lot, so the tabulation should be explicit.
+
+  - id: floodplain_erosion_documentation
+    name: "Floodplain / Erosion Hazard Zone Documentation"
+    aliases:
+      - floodplain
+      - erosion hazard
+      - creek
+      - base flood elevation
+      - detention
+    required: conditional
+    # Gated on the FLOOD, not the envelope. This read
+    # atx_exterior_envelope_change, which every addition sets, so a lot
+    # explicitly outside the floodplain with the nearest creek half a mile
+    # away still owed this document and was penalised for not having it.
+    # The description below always said the right rule; the condition did
+    # not implement it.
+    condition: atx_in_floodplain_or_erosion_zone
+    severity: medium
+    description: >
+      Required within the 100-year floodplain or within 100 ft of it, and
+      within 100 ft of a creek or stream centerline. Excavation near a creek
+      draws Erosion Hazard Zone review.
+
+  - id: ossf_documentation
+    name: "On-Site Sewage Facility (Septic) Documentation"
+    aliases:
+      - septic
+      - ossf
+      - on-site sewage
+      - drain field
+    required: conditional
+    condition: atx_exterior_envelope_change
+    severity: medium
+    description: >
+      Where the property is on septic, the site plan must show the system and
+      drain field so Austin Water can confirm the pool does not encroach.

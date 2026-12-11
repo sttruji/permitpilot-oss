@@ -1,0 +1,204 @@
+# Austin, TX — Electrical Service / Panel Upgrade checklist
+#
+# Sources:
+#   - Austin Energy, Electric Service Planning Application (ESPA)
+#     https://austinenergy.com/contractors/construction-renovation/electric-service-planning-application
+#   - Utilities Criteria Manual 1.4.0 — Requesting/Obtaining Electric Service
+#   - Austin Energy Solar Permitting Manual (Repair vs Upgrade EP definitions)
+#   - City Code Ch. 25-12 — 2023 NEC as adopted
+#
+# The organising principle in Austin is WHICH SIDE OF THE METER the work is
+# on: utility side = 'Upgrade' EP + ESPA; customer side = 'Repair' EP. Austin
+# Energy is a municipal utility and a city department, so unlike PG&E in San
+# José its sign-off is inside the permit path rather than a parallel track.
+#
+# Deliberately absent (San José-only): SJPermits instant online permit, the
+# SJePlans >400A / relocation plan-review fork, PG&E "Your Projects"
+# application, CEC 230.85 as a California amendment.
+
+documents:
+  - id: electrical_permit_application
+    name: "Electrical Permit Application (Repair or Upgrade EP)"
+    aliases:
+      - electrical permit
+      - permit application
+      - repair permit
+      - upgrade permit
+      - ep application
+    required: always
+    severity: critical
+    description: >
+      Filed in AB+C by a City of Austin-registered electrical contractor.
+      Select 'Upgrade' when any work is on the utility side of the meter and
+      'Repair' when the work is entirely customer-side — this choice
+      determines whether an ESPA is required.
+
+  - id: single_line_diagram
+    name: "Single-Line Diagram"
+    aliases:
+      - single line diagram
+      - single-line diagram
+      - one line diagram
+      - sld
+      - riser diagram
+      - wire diagram
+    required: always
+    severity: critical
+    description: >
+      Service entrance, meter, main disconnect, panel(s), grounding electrode
+      system and bonding, with conductor and OCPD sizing per the 2023 NEC as
+      adopted by Austin.
+
+  - id: load_calculation
+    name: "Service Load Calculation"
+    aliases:
+      - load calculation
+      - load calc
+      - demand load
+      - service size
+      - amperage
+    required: always
+    severity: critical
+    description: >
+      Dwelling load calculation supporting the proposed service ampacity per
+      the 2023 NEC. Required whenever the service size changes or load is
+      added (EV charging, heat pump, electrification, added dwelling unit).
+
+  - id: panel_schedule
+    name: "Panel Schedule"
+    aliases:
+      - panel schedule
+      - circuit schedule
+      - breaker schedule
+      - directory
+    required: always
+    severity: high
+    description: >
+      Circuit directory with breaker sizes, busbar rating and interrupting
+      rating. Note the 2023 NEC AFCI/GFCI scope differs from the 2020-based
+      California Electrical Code.
+
+  - id: equipment_spec_sheets
+    name: "Service Equipment Spec Sheets"
+    aliases:
+      - spec sheet
+      - datasheet
+      - cut sheet
+      - meter main
+      - meter-main
+      - load center
+    required: always
+    severity: high
+    description: >
+      Manufacturer data for the meter-main / panel. Austin Energy Distribution
+      Metering Operations must approve service equipment BEFORE it is purchased
+      or installed — buying the wrong meter-main first is a common and
+      expensive Austin mistake.
+
+  - id: site_plan_service_location
+    name: "Site Plan Showing Service and Meter Location"
+    aliases:
+      - site plan
+      - plot plan
+      - meter location
+      - service location
+      - point of attachment
+    required: always
+    severity: high
+    description: >
+      Site plan showing the existing and proposed meter/service location, the
+      point of attachment or service lateral route, and clearances. Required
+      whenever the service relocates.
+
+  # ── Conditional ───────────────────────────────────────────────────────────
+  - id: espa
+    name: "Electric Service Planning Application (ESPA)"
+    aliases:
+      - espa
+      - electric service planning
+      - service planning application
+      - austin energy application
+    required: conditional
+    condition: atx_utility_side_work
+    severity: critical
+    description: >
+      Required for work on the utility side of the meter and for every address
+      that will have a meter. Austin Energy's signature certifies it can supply
+      the requested load, voltage and infrastructure. Approval of the ESPA is a
+      precondition of receiving service.
+
+  - id: bspa
+    name: "Building Service Planning Application (BSPA)"
+    aliases:
+      - bspa
+      - building service planning
+      - austin energy
+    required: conditional
+    condition: atx_exterior_envelope_change
+    severity: high
+    description: >
+      Required when the exterior of a structure is modified or a new structure
+      is added — including the exterior work involved in relocating a panel or
+      service to a new wall.
+
+  - id: ev_charger_details
+    name: "EV Charger Circuit Details"
+    aliases:
+      - ev charger
+      - evse
+      - electric vehicle
+      - charging station
+      - level 2 charger
+    required: conditional
+    condition: ep_ev_charger
+    severity: high
+    description: >
+      Continuous-load sizing at 125%, branch circuit conductor and OCPD, and
+      the load-calculation line item for the added EVSE load per the 2023 NEC.
+
+  - id: solar_backfeed_calculation
+    name: "PV / ESS Backfeed and Busbar Calculation"
+    aliases:
+      - backfeed
+      - busbar
+      - 120 percent
+      - interconnection
+      - pv breaker
+      - solar
+    required: conditional
+    condition: ep_solar_interplay
+    severity: high
+    description: >
+      Where existing or proposed PV/ESS backfeeds the panel, show the busbar
+      rating and the interconnection calculation. A DG system also requires its
+      own Auxiliary Power EP and Austin Energy interconnection review.
+
+  - id: exterior_finish_detail
+    name: "Exterior Finish / Weather Barrier Detail"
+    aliases:
+      - stucco
+      - siding
+      - weather barrier
+      - water-resistive barrier
+      - flashing
+      - exterior finish
+    required: conditional
+    condition: ep_exterior_finish_change
+    severity: medium
+    description: >
+      Flashing and water-resistive barrier detail where the panel is recessed,
+      relocated, or the exterior finish is opened and patched.
+
+  - id: historic_review_documentation
+    name: "Historic Review Documentation (structure 45+ years old)"
+    aliases:
+      - historic
+      - historic district
+      - year built
+      - preservation
+    required: conditional
+    condition: atx_structure_45_years_or_older
+    severity: medium
+    description: >
+      Relocating a meter or panel changes an exterior elevation, which brings
+      Historic Preservation review into scope for structures 45 years or older.

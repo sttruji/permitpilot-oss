@@ -1,0 +1,322 @@
+# San José Solar / Storage Permit Required Document Checklist
+#
+# Sources:
+#   - San José Building Division residential solar PV / ESS guidance
+#   - California Residential Code (CRC) R324, R328
+#   - California Fire Code (CFC) 1207 (ESS), 605 (PV setbacks)
+#   - NEC 690 series (PV systems), NEC 705 (interconnection)
+#   - UL 1741 (inverters), UL 2703 (racking), UL 9540 + UL 9540A (ESS)
+#
+# Phase 7 — drives Missing Document Agent against the `solar_storage` permit
+# type. Targets the most-rejected items we see in residential rooftop PV +
+# battery packets: rapid shutdown compliance, structural retrofit letter, and
+# ESS setback diagrams.
+#
+# required: always | conditional
+# condition: Python-style expression describing when conditional item applies
+#            (must be implemented in `checklist_tools.CONDITION_SIGNALS` to be
+#            auto-evaluated; until then it falls through to "unknown" and the
+#            agent surfaces it for human review)
+# severity: critical | high | medium
+
+documents:
+  # ── Always Required (Residential Solar PV) ──────────────────────────────────
+
+  - id: permit_application
+    name: "Building / Electrical Permit Application"
+    aliases:
+      - permit application
+      - building permit application
+      - electrical permit application
+      - solar permit application
+      - PV permit application
+    required: always
+    severity: critical
+    description: >
+      City permit application signed by the owner or contractor of record.
+      Must declare scope (PV-only, PV + ESS, ground-mount, etc.), system
+      size in kW DC, number of modules, and inverter topology.
+
+  - id: single_line_diagram
+    name: "Single-Line Diagram"
+    aliases:
+      - single-line diagram
+      - single line diagram
+      - SLD
+      - one-line diagram
+      - one line diagram
+      - electrical one-line
+    required: always
+    severity: critical
+    plan_sheet: true
+    description: >
+      Electrical single-line showing PV array, DC disconnect (if applicable),
+      inverter(s), AC disconnect, point of interconnection at the service
+      panel, and grounding. Must call out conductor sizes, overcurrent
+      protection ratings, and the rapid-shutdown initiator location.
+
+  - id: site_plan
+    name: "Site Plan"
+    aliases:
+      - site plan
+      - plot plan
+      - site drawing
+      - property plot
+    required: always
+    severity: critical
+    plan_sheet: true
+    description: >
+      Plot plan showing the dwelling, all PV equipment locations (array,
+      inverter, AC/DC disconnects, production meter, ESS if applicable),
+      property lines, and code-required access pathways. North arrow and
+      graphic scale required.
+
+  - id: roof_plan_array_layout
+    name: "Roof Plan / Array Layout"
+    aliases:
+      - roof plan
+      - array layout
+      - panel layout
+      - module layout
+      - array plan
+      - PV layout
+    required: always
+    severity: critical
+    plan_sheet: true
+    description: >
+      Roof plan showing module placement, dimensions, mounting attachment
+      pattern, and fire-access pathways and setbacks per CRC / CFC (3 ft
+      pathway along ridges and hips, 18 in from ridges for residential
+      single-family). Must label rapid-shutdown boundary if applicable.
+
+  - id: module_datasheet
+    name: "Solar Module / Panel Datasheet"
+    aliases:
+      - module datasheet
+      - panel datasheet
+      - PV module spec
+      - solar panel spec
+      - module specification
+      - module cut sheet
+    required: always
+    severity: high
+    description: >
+      Manufacturer datasheet for the installed modules. Used by the
+      reviewer to verify electrical specs match the single-line diagram
+      and the module is listed to UL 61730 (current) or UL 1703 (legacy).
+
+  - id: inverter_datasheet
+    name: "Inverter Datasheet"
+    aliases:
+      - inverter datasheet
+      - inverter specification
+      - inverter cut sheet
+      - microinverter datasheet
+      - string inverter spec
+    required: always
+    severity: high
+    description: >
+      Manufacturer datasheet for the inverter (string or microinverter).
+      Must be UL 1741 listed (smart-inverter / anti-islanding compliant —
+      UL 1741 SB / CRR Rule 21 for grid-tied systems in California).
+
+  - id: racking_datasheet
+    name: "Racking / Mounting System Datasheet"
+    aliases:
+      - racking datasheet
+      - mounting datasheet
+      - rail datasheet
+      - mounting system spec
+      - racking listing
+      - mounting cut sheet
+    required: always
+    severity: high
+    description: >
+      Datasheet for the rail / mounting system, including UL 2703 listing
+      number, max wind and snow load ratings, and approved attachment
+      methods for the roof type in this project.
+
+  - id: rapid_shutdown_compliance
+    name: "Rapid Shutdown (RSD) Compliance Documentation"
+    aliases:
+      - rapid shutdown
+      - RSD
+      - NEC 690.12
+      - module-level rapid shutdown
+      - MLPE
+      - shutdown initiator
+    required: always
+    severity: critical
+    description: >
+      Documentation showing NEC 690.12 module-level rapid-shutdown
+      compliance — array de-energizes to 80 V max within 30 s of the RSD
+      switch being activated. Identify the labeled initiator switch at
+      or near the service panel. Required for all roof-mounted PV.
+
+  - id: load_calculation
+    name: "Service Load / 120% Rule Calculation"
+    aliases:
+      - load calc
+      - load calculation
+      - service calc
+      - 120% rule
+      - 120 percent rule
+      - main panel calculation
+      - NEC 705
+    required: always
+    severity: high
+    description: >
+      Calculation showing the existing service panel can accommodate the
+      PV backfeed per NEC 705.12(B)(3) — main breaker + PV breaker must
+      not exceed 120 % of busbar rating. If it does, document the supply-
+      side connection or panel upgrade scope.
+
+  - id: property_owner_acknowledgement
+    name: "Property Owner Acknowledgement / Authorization"
+    aliases:
+      - owner acknowledgement
+      - owner authorization
+      - property owner declaration
+      - homeowner authorization
+    required: always
+    severity: high
+    description: >
+      Signed acknowledgement from the property owner authorizing the
+      installation. The permit-application signature may satisfy this in
+      some intake workflows; check the city form for the specific block.
+
+  # ── Conditional: Battery / Energy Storage System (ESS) ─────────────────────
+
+  - id: battery_spec_sheet
+    name: "Battery / ESS Spec Sheet"
+    aliases:
+      - battery datasheet
+      - battery cut sheet
+      - ESS spec
+      - energy storage spec
+      - battery specification
+      - storage cut sheet
+    required: conditional
+    condition: "includes_battery_storage"
+    severity: critical
+    description: >
+      Manufacturer specification for the battery / ESS unit. Must be UL
+      9540 listed (complete system) and UL 9540A tested for thermal-
+      runaway propagation. Verify usable capacity in kWh and the rated
+      C-rate against the inverter datasheet.
+
+  - id: ess_installation_manual
+    name: "ESS Installation Manual"
+    aliases:
+      - ESS installation manual
+      - battery installation manual
+      - storage installation manual
+      - manufacturer installation guide
+    required: conditional
+    condition: "includes_battery_storage"
+    severity: high
+    description: >
+      Manufacturer's installation manual for the ESS, covering required
+      working clearances, ventilation, ambient temperature limits, and
+      grounding methods. Reviewer cross-checks this against the ESS
+      setback diagram.
+
+  - id: ess_setback_diagram
+    name: "ESS Setback / Location Diagram"
+    aliases:
+      - ESS setback
+      - ESS location
+      - battery setback
+      - battery placement
+      - storage setback
+      - ESS clearance diagram
+    required: conditional
+    condition: "includes_battery_storage"
+    severity: critical
+    description: >
+      Diagram showing ESS placement and clearances per CFC 1207 / CRC
+      R328. Key checks the reviewer makes — 3 ft to doors and operable
+      windows of the dwelling, distances from egress paths, property-line
+      setbacks for outdoor units, 20 kWh aggregate cap per room for
+      indoor units, and smoke / heat detection coverage where required.
+
+  # ── Conditional: Structural Review ──────────────────────────────────────────
+
+  - id: structural_letter
+    name: "Structural Calc / PE Letter"
+    aliases:
+      - structural letter
+      - structural calc
+      - structural calculation
+      - PE letter
+      - engineer's letter
+      - structural certification
+      - roof load letter
+      - wind uplift calc
+    required: conditional
+    condition: "retrofit_existing_roof"
+    severity: high
+    description: >
+      PE-stamped letter (or pre-engineered datasheet keyed to the install)
+      showing the existing roof structure supports the added PV dead load
+      plus wind uplift through the mounting system. Required for most
+      retrofits on dwellings built before current PV-loading standards.
+
+  # ── Conditional: Ground-Mount Arrays ───────────────────────────────────────
+
+  - id: ground_mount_foundation
+    name: "Ground-Mount Foundation Design"
+    aliases:
+      - ground mount foundation
+      - ground-mount foundation
+      - footing design
+      - ballast design
+      - pole mount foundation
+      - ground mount engineering
+    required: conditional
+    condition: "ground_mount_installation"
+    severity: high
+    description: >
+      Engineered foundation design for ground-mounted arrays — driven
+      pile, helical, pier, or ballasted — including soil bearing
+      pressure, wind loading, uplift, and overturning calcs.
+
+  # ── Conditional: Concurrent Reroof ─────────────────────────────────────────
+
+  - id: reroof_permit
+    name: "Concurrent Reroof Permit Application"
+    aliases:
+      - reroof permit
+      - re-roof permit
+      - roof replacement permit
+      - new roof permit
+    required: conditional
+    condition: "concurrent_reroof"
+    severity: high
+    description: >
+      Separate (or combined) reroof permit when the solar scope includes
+      replacement of the underlying roofing. The reroof must be permitted
+      and inspected before racking attachment is approved on most San
+      José projects.
+
+  # ── Conditional: Utility Interconnection ───────────────────────────────────
+
+  - id: nem_interconnection_application
+    name: "Utility Interconnection Application (NEM / NEM-3)"
+    aliases:
+      - NEM application
+      - NEM interconnection
+      - NEM-3
+      - NEM 3
+      - net energy metering
+      - PG&E interconnection
+      - utility interconnection
+      - interconnection agreement
+    required: conditional
+    condition: "grid_tied_system"
+    severity: medium
+    description: >
+      Net Energy Metering interconnection application filed with the
+      serving utility (PG&E in San José). Typically filed in parallel
+      with the city permit; intake reviewers may ask for the
+      acknowledgement or signed NEM-3 contract before final inspection.

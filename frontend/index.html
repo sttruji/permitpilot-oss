@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PermitPilot — Residential Permit Pre-Check &amp; Packet Builder</title>
+    <meta name="description" content="AI pre-check and packet builder for residential permits in San José and San Francisco, CA; Austin, TX; and New York City — ADU, addition, remodel, deck, garage conversion, solar, panel upgrade. Catch missing documents, code-citation gaps and cross-sheet inconsistencies before submission, or build the packet from scratch." />
+    <meta name="keywords" content="san jose adu permit, austin permit review, nyc dob now filing, sf section 311, permit builder, austin residential plan review, ab+c austin build connect, austin energy espa bspa, subchapter f mcmansion, austin heritage tree ordinance, home ordinance austin, sjeplans, form 312, title 24 adu, permit pre-check" />
+    <link rel="canonical" href="https://permitpilot.example/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://permitpilot.example/" />
+    <meta property="og:title" content="PermitPilot — Residential Permit Pre-Check &amp; Packet Builder" />
+    <meta property="og:description" content="AI pre-check and packet builder for residential permits in San José, San Francisco, Austin and New York City. Catch every missing document and inconsistency before you submit." />
+    <meta property="og:site_name" content="PermitPilot" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="PermitPilot — Residential Permit Pre-Check &amp; Packet Builder" />
+    <meta name="twitter:description" content="AI pre-check and packet builder for residential permits in San José, San Francisco, Austin and New York City." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="author" content="PermitPilot" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script>
+      // Apply theme before first paint to avoid flash
+      (function () {
+        const stored = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark = stored === 'dark' || (!stored && prefersDark) || (stored === 'system' && prefersDark);
+        if (isDark) document.documentElement.classList.add('dark');
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

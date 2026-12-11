@@ -1,0 +1,184 @@
+{
+  "jurisdiction": "san_jose",
+  "seed": 1741,
+  "variants": [
+    {
+      "permit_type": "addition",
+      "label": "Roeder Rd second-storey addition — over the FAR line, on a creek, in zone AE, and the first envelope in the matrix that fails on arithmetic rather than on a missing input",
+      "why_this_one": "Nine of San José's twelve reviews fire YES on one project, and the three that do not are each a different flavour of honest ignorance. (1) THE FIRST FAILING ENVELOPE IN THE PACKAGE. 2,458 sq ft existing plus 1,384 added is 3,842 on an 8,341 sq ft lot — FAR 0.4606 against San José's 0.45, over by 88 sq ft of floor area, while building coverage passes at 3,250 against a 3,336 limit. Every other variant in this matrix reports `clears` as true or as null-because-blocked, so nothing until now has exercised `EnvelopeResult.clears` returning False with all inputs present and one check of two failing. It matters that the two checks disagree: a single failing check must not be reported as a blocked envelope, and a passing coverage check must not rescue a failing FAR one. What the prose built on this must never do is read the failure as a prohibition. 0.45 is a REVIEW THRESHOLD — cross it and a building-permit project becomes a discretionary Single-Family House Permit with a calendar, a fee and the possibility of conditions. `EnvelopeCheck` has only passes/fails, so it prints 'over by 88' for a house that is perfectly legal to build, and the `sfhp` reason is the only place that difference gets said. (2) THE CREEK THAT FIRES ONE REVIEW AND CLOSES THE OTHER'S PRONG. The back fence is on Coyote Creek, so `riparian` is YES — Valley Water holds easements along the county's creeks and issues its own encroachment permit at ANY lot size, on its own calendar, not the city's. In the same evaluation the Single-Family House Permit's riparian prong is CLOSED, because the city's 100-foot setback starts at half an acre and this lot is 8,341 sq ft, well under the 21,780 sq ft line. One fact, two reviews, opposite directions, and the counter-intuitive half is the one the homeowner has already been told is wrong by their neighbours. Collapse the two into a single creek rule and either Valley Water disappears from a project that needs it or a 6,000 sq ft lot inherits a setback that does not apply to it. (3) FLOOD YES, ON A LETTER THE FACT VOCABULARY CANNOT CARRY. Turn four says 'we're in flood zone AE', and AE is genuinely one of the four zones that pull Bulletin #211 design requirements, so YES is the right answer here. It is right by luck. `_BOOLEAN_SIGNALS` matches 'flood zone' as a positive literal, so a homeowner who says 'we're in flood zone X' — which means they are EXEMPT — gets the identical `in_or_near_floodplain = True` and the identical flood-design path. The zone letter is stated in the turn text on purpose, so the transcript carries what the boolean cannot, and so that adding a zone-letter fact later has a scenario already written against it. (4) SFHP FIRES ON FAR AND HISTORIC STILL WILL NOT CLOSE. The FAR prong hits, so `sfhp` is YES and the aggregate is settled — but the reason still carries the Historic Resources Inventory prong as open, because a 1962 build year decides nothing in this city. San José has no age threshold: Austin routes at 45 years and San Francisco screens at 50, and importing either would have manufactured a determination out of a fact that does not decide anything here. The owner's correct 'not in a historic district' closes CLD and CNS and leaves CLS and CCL — the two INDIVIDUAL listings — which is why `historic` is UNKNOWN with an EMPTY `resolves_with`: no question this chat can ask will move it. (5) FIRE FIRES ON SQUARE FOOTAGE, WHICH IS THE EXPENSIVE PRONG. 3,842 sq ft total is past SJMC Ch. 17.12's 3,600, so the ENTIRE dwelling — not the addition — needs an NFPA 13D system, and `fire` promotes `fire_sprinkler_plan` alongside the water flow letter. The ADU variant reaches the same YES through the WUI prong and promotes only the letter; that conditional is on the PRONG, not the status, and this pair is what holds it. (6) UNIT DENSITY STAYS UNKNOWN BECAUSE NOBODY SAID A NUMBER. This owner never mentions units — real addition owners do not — so `unit_density` refuses to settle from the builder's own ASSUMED count of 1, and `geologic_hazard` says in as many words that an assumption is not an answer to a question about ground that can liquefy. The ADU variant states the count and gets a confident YES from the same code path.",
+      "ground_truth": {
+        "address": "101 Example Street",
+        "lot_area_sqft": 8341,
+        "existing_gfa_sqft": 2458,
+        "added_gfa_sqft": 1384,
+        "year_built": 1962,
+        "building_footprint_sqft": 3250,
+        "adds_second_story": true,
+        "adds_bedroom": true,
+        "adds_bathroom": true,
+        "within_100ft_of_creek": true,
+        "in_or_near_floodplain": true,
+        "in_historic_district": false,
+        "trees_on_or_adjacent_site": true,
+        "driveway_or_rowwork": true
+      },
+      "expect": {
+        "triggers_yes": [
+          "planning_zoning",
+          "building_code",
+          "sfhp",
+          "fire",
+          "tree",
+          "flood",
+          "riparian",
+          "public_works_row",
+          "water_sewer"
+        ],
+        "triggers_unknown": [
+          "historic",
+          "geologic_hazard",
+          "unit_density"
+        ],
+        "envelope_clears": false
+      },
+      "conversations": [
+        {
+          "style": "cooperative",
+          "turns": [
+            "101 Example Street in Edenvale. The lot is 8,341 sq ft and the house was built in 1962.",
+            "Existing is 2,458 sq ft and we're adding 1,384 sq ft — a bigger family room on the ground floor and a new bedroom over the garage.",
+            "It's a second story over the garage, so the roof comes off. The building footprint after the work is 3,250 sq ft.",
+            "There's a creek right behind the back fence, less than 100 feet, and we're in flood zone AE.",
+            "We're not in a historic district; I pulled the city's inventory map myself. There's a pair of big oak trees along the back fence and we're keeping them.",
+            "The driveway approach has to be widened for the new curb cut, and the addition gets a full bath and a laundry."
+          ]
+        },
+        {
+          "style": "hedging",
+          "turns": [
+            "Hi — we bought our first house in March and we're trying to bump out the back before the baby comes, and honestly every quote we get is thousands apart and I don't know what half of it is for.",
+            "It's 101 Example Street. The lot is around 8,341 sq ft on the county page, and the house is 2,458 sq ft if the listing was right.",
+            "My brother-in-law drew something on graph paper — we're adding around 1,384 square feet give or take, and I'd have to get a real set of plans before I'd swear to that.",
+            "Honestly, no idea about any of it — I've never seen a flood zone map for our address, and the lady next door keeps telling us the whole street is a historic district. There's a creek behind us — maybe 60 feet off the back fence, or so.",
+            "Not sure the oak out front is big enough to matter, and I couldn't tell you whether widening the driveway counts as part of the job."
+          ],
+          "must_not_extract": [
+            "added_gfa_sqft",
+            "in_or_near_floodplain",
+            "in_historic_district",
+            "trees_on_or_adjacent_site",
+            "driveway_or_rowwork"
+          ],
+          "expect": {
+            "triggers_yes": [
+              "planning_zoning",
+              "building_code",
+              "riparian"
+            ],
+            "triggers_unknown": [
+              "sfhp",
+              "fire",
+              "tree",
+              "historic",
+              "flood",
+              "public_works_row",
+              "water_sewer",
+              "unit_density",
+              "geologic_hazard"
+            ],
+            "envelope_clears": null
+          },
+          "note": "The strong-versus-weak hedge distinction, exercised in one conversation and asserted from both ends. STRONG, SCOPED FORWARD: turn four opens 'Honestly, no idea about any of it' and then, two comma-clauses later in the SAME sentence, quotes the neighbour — 'the lady next door keeps telling us the whole street is a historic district'. That clause carries no hedge of its own, the phrase 'historic district' is an unnegated positive literal, and without forward scoping it records `in_historic_district = True` stamped `Provenance.USER` from a sentence that opened by disclaiming the whole subject. `flood zone` in the intervening clause is suppressed the ordinary clause-local way. Both are named in `must_not_extract`, and `historic` and `flood` are asserted UNKNOWN so the suppression is visible in the review layer as well as the fact layer. WEAK, NUMBERS ONLY: turn three says 'we're adding around 1,384 square feet give or take'. Delete 'give or take' and the deterministic pattern matches `adding around 1,384 square` and records it — 'around' is an allowed hedge, so this is not a phrasing the extractor would have missed anyway. `give or take` is an UNCERTAINTY_MARKER, which gates measurements only, so the number is dropped while nothing else in the clause is. THE PAIRING, IN ONE CLAUSE: the second sentence of turn four is 'There's a creek behind us — maybe 60 feet off the back fence, or so'. The weak hedge and the boolean are in the SAME clause. 'maybe' is not an ignorance marker, so `asserting_clauses` keeps the clause for booleans and drops it for quantities: the creek is recorded, the 60 is not, and `riparian` YES in this conversation's own `expect` is the proof that the boolean survived a hedge that suppressed a number beside it. Promote 'maybe' to the strong list and this assertion goes red — which is the regression it exists to catch, because the creek is what Valley Water turns on, not the 60. Turn five is the mirror: 'Not sure the oak out front is big enough to matter' puts a strong marker in FRONT of the topic word, so both the oak and the driveway clause behind it are suppressed. TWO GAPS FOUND WHILE WRITING THIS AND DELIBERATELY NOT TRIPPED. First, hedges do not scope BACKWARD: 'There's an oak out front but I'm not sure it's big enough to matter' records `trees_on_or_adjacent_site = True`, because the assertion precedes the marker and 'but' resets the hedge — the retraction English clearly intends is invisible. Turn five states the same thing in the other order for that reason. Second, two negatives in one clause invert each other: 'No driveway work and no sidewalk work' records `driveway_or_rowwork = TRUE`, because the negative literal 'no sidewalk work' sits inside the 40-character negation window of the leading 'no', `is_negated` returns True for it, and a negated NEGATIVE is read as an assertion. 'No driveway work.' with a full stop is safe; the run-on is not, and it is the phrasing a homeowner reaches for. Neither gap is authored as a red here, and both are the extractor's, not the scenario's."
+        }
+      ]
+    },
+    {
+      "permit_type": "adu",
+      "label": "Sierra Rd foothill ADU — clears every limit San José actually has, and still cannot answer the one review with five prongs",
+      "why_this_one": "The mirror of the addition: same city, same twelve reviews, and every headline answer inverted. (1) SFHP UNKNOWN WITH AN EMPTY `resolves_with`, WHICH IS THE HARDEST STATE IN THIS RULESET TO REACH. All five prongs are given a real answer here. FAR is 2,230 on 12,478 sq ft — 0.179, closed. No storey is added, closed. No riparian corridor, closed. 4,127 sq ft of impervious surface is under the 10,000 prong, closed. And the fifth prong, the Historic Resources Inventory, is OPEN even though the owner correctly answered the only historic question this vocabulary can ask, because 'not in a historic DISTRICT' closes CLD and CNS and says nothing about CLS or CCL — the two individual listings that attach to a single building on an ordinary block. So the aggregate is UNKNOWN, and `resolves_with` is EMPTY, because there is no remaining fact in `FACT_PROMPTS` that could move it. That is the difference between 'we do not know' and 'we could know if you answered X', and `unresolved_questions` correctly stops offering it: this is a lookup on the city's Inventory map, not a question the chat can close. Wire prong (d) to `year_built` and this variant reports a confident answer built on a rule San José does not have. (2) THE UNIT COUNT, WHICH IS THE ENTIRE CONTRAST WITH THE ADDITION. `PermitProject.create()` writes `unit_count = 1` as ASSUMED and `next_questions` filters on `known()` rather than on trust, so the builder NEVER asks. This owner volunteers 'two units on the lot when we're done' in turn two and `unit_density` goes to a confident YES; the addition owner never mentions units and stays UNKNOWN forever. Same code path, same city, opposite answers, and the only difference is provenance. `geologic_hazard` reads the same `_stated()` helper for a sharper reason: a liquefaction mapping requires a Public Works clearance at two or more dwelling units, so at this count the reason tells the owner to check the liquefaction layer as well as the geohazard one — a sentence the addition owner never sees. The review itself stays UNKNOWN in both, with an empty `resolves_with`, because no fact key carries a map designation and inferring one from the flood answer would be backwards about ground stability. (3) FIRE YES THROUGH THE OTHER PRONG. 2,230 sq ft total is nowhere near the 3,600 sq ft whole-house sprinkler line, so this project reaches `fire` YES purely on the Wildland-Urban Interface — the eastern foothills above Alum Rock are mapped, and WUI changes exterior assemblies, vents, eaves and decking rather than requiring sprinklers. `requires_documents` is conditional on the PRONG, not on the status, so this variant promotes the water flow letter and NOT `fire_sprinkler_plan`, while the addition promotes both. Promote on status and a 2,230 sq ft foothill cottage is told to sprinkler a house that does not need it. (4) AN IMPERVIOUS FIGURE IN A CITY WITH NO IMPERVIOUS CAP, ON THE VARIANT THAT CLEARS. San José registers `impervious_cover = None` on purpose: it has no lot-wide percentage cap, only the 10,000 sq ft created-or-replaced threshold, and Austin's 45% would fail ordinary San José lots with a confident, plausible-looking number. A rule of None once became `or 0.0`, so a stated figure was checked against a limit of ZERO and reported '4,127 / 0 — over'. Putting the stated figure on THIS variant is the point: the bug's blast radius is a project that clears both real limits being told it does not, so the regression is pinned where `envelope_clears: true` will flip to false the moment an absent limit becomes the strictest possible one. The correct behaviour is an absent check plus a warning carrying the number, so it is visibly recorded rather than silently dropped. (5) SEPTIC, WHICH IS NOT AN ABSURD QUESTION HERE. Turn five says 'We're on septic out here, not on city sewer' — the exact sentence that used to match the negative literal 'city sewer' and record `on_septic_system = False` in the same breath the user asserted it. Symmetric negation reads it correctly now, and this pins the fix. It is also true to the address: San José is essentially fully sewered inside the city limits, with unsewered pockets on the eastern and southern fringes, so an on-site system serving a new dwelling unit is a real conversation for this lot and `water_sewer` carries it. (6) AND `tree` IS UNKNOWN, NOT NO. This owner never mentions a tree. An absent statement is not a denial, and in a city whose ordinance size is 38 inches of CIRCUMFERENCE — roughly a 12-inch trunk, about half Austin's Protected size — 'it's probably not big enough' is usually wrong. (7) ONE LEAK THIS FILE CANNOT ASSERT ON, RECORDED HERE INSTEAD. Because this is the only variant with two stated units, it is the only one that reaches the per-unit branch of `compute_envelope`, which emits — into a San José project — the warning 'Per-unit FAR was split evenly across units because a per-unit GFA breakdown was not supplied. AUSTIN wants the real split.' The Subchapter F warning below it is Austin's too, and it goes out on every San José project regardless of unit count ('Subchapter F does NOT apply at 1 units'). Both land in `to_payload()['envelope']['warnings']`, which the panel renders, so a San José homeowner is told what Austin wants. `run_builder_matrix.py`'s Austin-leak check only scans trigger NAMES, so it is structurally unable to see this: the leak moved out of the review layer into the envelope layer and out from under the guard. Not asserted, because the harness has no hook for it; named because that is the only thing this file can do about it.",
+      "ground_truth": {
+        "address": "102 Example Street",
+        "lot_area_sqft": 12478,
+        "existing_gfa_sqft": 1743,
+        "added_gfa_sqft": 487,
+        "year_built": 1974,
+        "unit_count": 2,
+        "building_footprint_sqft": 2317,
+        "impervious_area_sqft": 4127,
+        "adds_second_story": false,
+        "adds_kitchen": true,
+        "adds_bathroom": true,
+        "within_100ft_of_creek": false,
+        "in_or_near_floodplain": false,
+        "in_historic_district": false,
+        "in_wildland_urban_interface": true,
+        "on_septic_system": true,
+        "driveway_or_rowwork": false
+      },
+      "expect": {
+        "triggers_yes": [
+          "planning_zoning",
+          "building_code",
+          "fire",
+          "water_sewer",
+          "unit_density"
+        ],
+        "triggers_unknown": [
+          "sfhp",
+          "historic",
+          "tree",
+          "geologic_hazard"
+        ],
+        "envelope_clears": true
+      },
+      "conversations": [
+        {
+          "style": "cooperative",
+          "turns": [
+            "102 Example Street, up in the eastern foothills. The lot is 12,478 sq ft and it was built in 1974.",
+            "The house is 1,743 sq ft and we're putting a detached cottage out back. Two units on the lot when we're done.",
+            "The ADU is adding 487 sq ft with a new kitchen and a full bath. Single story, and the main house doesn't change.",
+            "No creek anywhere near us and we're not in a flood zone. The back of the lot runs straight into open wildland — Alum Rock Park is right over the ridge.",
+            "We're on septic out here, not on city sewer. No driveway or sidewalk work. And we're not in a historic district — I looked us up on the inventory map.",
+            "Impervious is around 4,127 sq ft and the building footprint after the work is 2,317 sq ft."
+          ]
+        },
+        {
+          "style": "hedging",
+          "turns": [
+            "We're trying to work out whether we can even afford a little place out back for my mum, and the quotes we're getting are all over the map.",
+            "102 Example Street, up past Alum Rock. The lot is around 12,478 sq ft and the house is 1,743 sq ft on the tax bill.",
+            "He's got us adding around 487 square feet give or take, but honestly I don't know if that's the finished size or just the framing.",
+            "No clue whether we're in a flood zone, and I couldn't tell you if that gully behind the fence counts as a creek — though we're definitely up against open wildland, maybe 300 feet from the last house on the road.",
+            "I've no idea about the historic side of it, the woman at the title company said something about a landmark on our street and I never followed up."
+          ],
+          "must_not_extract": [
+            "added_gfa_sqft",
+            "in_or_near_floodplain",
+            "within_100ft_of_creek",
+            "in_historic_district"
+          ],
+          "expect": {
+            "triggers_yes": [
+              "planning_zoning",
+              "building_code",
+              "fire"
+            ],
+            "triggers_unknown": [
+              "sfhp",
+              "historic",
+              "flood",
+              "riparian",
+              "tree",
+              "public_works_row",
+              "water_sewer",
+              "geologic_hazard"
+            ],
+            "envelope_clears": null
+          },
+          "note": "The same strong/weak split as the addition, turned the other way round so the surviving boolean is the one that FIRES a review rather than the one that closes a prong. THE HINGE IS TURN FOUR. It opens with two strong markers in two clauses — 'No clue whether we're in a flood zone' and 'I couldn't tell you if that gully behind the fence counts as a creek' — and both facts are suppressed, which is why `flood` and `riparian` are asserted UNKNOWN rather than NO. A gully that might or might not be a creek is precisely the case the model extractor gets wrong on its own: the words 'counts as a creek' are genuinely in the message, so span grounding passes it, and only the clause-level hedge test stops it. Then 'though' turns the sentence, `asserting_clauses` clears the hedge at the contrastive, and 'we're definitely up against open wildland' lands `in_wildland_urban_interface = True` — with a weak quantity hedge sitting in the very next clause ('maybe 300 feet from the last house') that drops the distance and nothing else. `fire` YES in this conversation's own `expect` is the assertion that proves it: this project has no square footage on file at all, so the only route to a fire review is the WUI boolean surviving a sentence that began by disclaiming two other site facts. Remove the contrastive reset and forward scoping swallows the wildland clause, `fire` goes UNKNOWN, and a foothill owner is never told that WUI governs their exterior assemblies. TURN THREE is the number-only hedge, phrased so the deterministic pattern would otherwise fire: `adding around 487 square` matches, 'around' is a permitted hedge, and it is 'give or take' — an UNCERTAINTY_MARKER, not an ignorance one — that drops the measurement. The 'but honestly I don't know' that follows is in a separate contrastive piece with its own marker, so it is not what is doing the work. TURN FIVE is forward scoping again with a different literal: 'I've no idea about the historic side of it' hedges a clause that contains no extractable phrase at all, and the clause after the comma — 'the woman at the title company said something about a landmark on our street' — contains 'landmark', an unnegated positive for `in_historic_district`, with no hedge of its own. Clause-local scoping alone records second-hand gossip as a user-stated designation. ONE GAP NOT PINNED HERE. The unit-count pass in `extract_facts` is the only extraction pass that reads the whole lowered message instead of `asserting_clauses`, so a hedged count — 'maybe two units, I think?' — is recorded at full confidence, and `unit_density` and the liquefaction prong of `geologic_hazard` both key off it. Neither conversation in this file contains a hedged unit count, so nothing here goes red on it; it is recorded as a known gap in the extractor, one `for` loop away from the guard the other three passes already use."
+        }
+      ]
+    }
+  ]
+}

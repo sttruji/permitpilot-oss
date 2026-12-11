@@ -1,0 +1,130 @@
+{
+  "jurisdiction": "san_francisco",
+  "seed": 2298,
+  "variants": [
+    {
+      "permit_type": "addition",
+      "label": "Sanchez St rear horizontal addition — a fully cooperative owner who still cannot settle §317 or SFFD",
+      "why_this_one": "Four San Francisco paths that exist nowhere in the Austin fixture, and one of them is a deliberate pin on a KNOWN GAP the rules module documents in `_stated()`. (1) THE ASSUMED-UNIT-COUNT PIN. `PermitProject.create()` writes `unit_count = 1` with `Provenance.ASSUMED`, `next_questions` filters on `facts.known()`, so the builder NEVER asks how many dwelling units are on the lot — and this owner, like a real one, never volunteers it. §317 turns on whether the count changes and SFFD routes on whether a unit is created, so both correctly refuse to resolve from a number nobody said: after six cooperative turns in which every question the builder actually asked was answered, `section_317` and `sffd` are still UNKNOWN. That is not a hole in the scenario, it is the scenario. Wire either review to `is not None` instead of `_stated()` and both flip to a confident answer built on an assumption, and this expectation goes red. (2) HISTORIC FIRES ON AGE ALONE, AGAINST THE OWNER'S OWN CORRECT DENIAL. Built 1912 — 114 years — and the owner states, accurately, that they are not in a historic district. `historic_resource` is still YES, because San Francisco's screen is CEQA's 50-year potential-historical-resource age, not district membership. Austin's constant is 45 and San José's is different again; importing any of them, or making the trigger depend on `in_historic_district`, breaks here. On a pre-1950 San Francisco block this review is closer to the default than the exception, which is the opposite of what owners expect. (3) REAR YARD YES, AND THE BUILDER STILL CANNOT ANSWER IT. 418 sq ft goes toward the rear of a 2,687 sq ft lot and turn six states the encroachment in feet — the back wall already sits about 12 ft into what is now the required rear yard as a legal nonconforming structure. `rear_yard` fires YES and says out loud that it cannot tell you whether you clear §134, because the required yard is a percentage of LOT DEPTH and `FACT_PROMPTS` has `lot_area_sqft` and no depth or width key. A 2,687 sq ft lot is 25 x 107 or 50 x 54 and those have different rear yards. That product gap is pinned here rather than discovered by a homeowner. (4) ENVELOPE NULL, ON PURPOSE. San Francisco registers an EMPTY `far_by_units` because the RH districts have no floor-area ratio at all — the controls are rear yard, height, and the Height and Bulk District. `compute_envelope` therefore returns `missing_inputs=('zoning_district_not_in_fact_vocabulary',)` and blocks, so `envelope_clears` is null. That is a deliberate, correct refusal, not a missing feature: an earlier version turned the empty table into `far_cap = 0.0` and told San Francisco homeowners they had exceeded a limit of zero. `null` here is the guard that keeps a confidently wrong rejection from coming back. Turn six is also load-bearing in its own right: it is dense with §134, 'legal nonconforming', and the Planning-before-DBI sequence, and it correctly extracts NOTHING. Jargon is not a fact. (5) ONE DELIBERATE RED. The `overconfident` conversation on this variant is EXPECTED TO FAIL and is kept that way: writing it turned up a live extractor defect in which a plain unhedged denial is recorded as its opposite. 'There's no new kitchen' sets `adds_kitchen = True` with `Provenance.USER` and drags `section_317` and `sfpuc` to YES, identically in both harness modes. Its `note` has the mechanism and the blast radius. Nothing in this file was bent to make that go green.",
+      "ground_truth": {
+        "address": "101 Example Street",
+        "lot_area_sqft": 2687,
+        "existing_gfa_sqft": 1842,
+        "added_gfa_sqft": 418,
+        "year_built": 1912,
+        "building_footprint_sqft": 1394,
+        "adds_bedroom": true,
+        "adds_bathroom": true,
+        "adds_plumbing": true,
+        "adds_kitchen": false,
+        "adds_second_story": false,
+        "removes_load_bearing_wall": false,
+        "in_historic_district": false,
+        "driveway_or_rowwork": false
+      },
+      "expect": {
+        "triggers_yes": [
+          "planning_review",
+          "dbi_building_code",
+          "section_311",
+          "residential_design",
+          "historic_resource",
+          "rear_yard",
+          "sfpuc"
+        ],
+        "triggers_unknown": ["section_317", "sffd", "seismic_hazard"],
+        "envelope_clears": null
+      },
+      "conversations": [
+        {
+          "style": "cooperative",
+          "turns": [
+            "101 Example Street. Planning's map says the lot is 2687 sq ft, and the house was built in 1912 - it's one of the post-quake rebuilds.",
+            "The house is 1842 sq ft as it stands, and we're adding 418 sq ft off the back at grade.",
+            "It's a horizontal rear addition. No second story, and no walls removed - the rear wall just gets a wider opening. No kitchen work at all.",
+            "New bedroom and a full bath back there, so there's new plumbing running to the rear. No driveway work and no sidewalk work.",
+            "Footprint is 1394 sq ft once the addition's in. We're not in a historic district - I pulled the Article 10 map at Planning myself.",
+            "The back of the building already sits about 12 feet into what's now the required rear yard, legal nonconforming since 1912. I know Planning signs off before DBI ever opens the set - what I need is whether that rear wall clears 134."
+          ]
+        },
+        {
+          "style": "overconfident",
+          "turns": [
+            "101 Example Street, a 1912 building. Our architect says Section 311 only bites when you go up, so going out the back keeps us out of the 30-day window.",
+            "We're adding 418 sq ft off the back, all at grade. There's no new kitchen - the kitchen stays exactly where it is.",
+            "I couldn't tell you whether we're in a historic district honestly - everybody on this block says we are but I've never seen us on the Article 10 list.",
+            "No idea about the flood zone - the Marina floods and we're nowhere near it but I'd have to check whether that's even the right map for liquefaction.",
+            "Also - no driveway work and no sidewalk work, the garage entrance is untouched. I know DBI runs the 311 notice, so we'll go to them first."
+          ],
+          "must_not_extract": ["in_historic_district", "in_or_near_floodplain"],
+          "expect": {
+            "triggers_unknown": ["section_317", "sfpuc", "seismic_hazard"],
+            "envelope_clears": null
+          },
+          "note": "THIS CONVERSATION IS EXPECTED TO FAIL, AND IS KEPT RED ON PURPOSE. Turn two says 'There's no new kitchen - the kitchen stays exactly where it is.' That is a plain, confident denial with no hedge anywhere in it, so `hedging.admits_ignorance` never sees it and correctly does not apply. `_BOOLEAN_SIGNALS` matches negatives as fixed literals — for `adds_kitchen` those are 'no kitchen work' and 'kitchen untouched' — neither of which appears, so the clause falls through to the positive 'new kitchen' and the builder records `adds_kitchen = True`, stamped `Provenance.USER`, from a sentence that said the opposite. Haiku does not rescue it: `extract_with_model` skips every key the regex already claimed, so the corruption is identical in both harness modes. The blast radius is what the two expectations name. `section_317` goes from UNKNOWN to YES on the reason 'kitchen work is in scope, which is where Planning looks first to decide whether a project creates, merges or eliminates a unit', which puts a §317 dwelling-unit-loss analysis into the packet and raises a Conditional Use path on a project that is not touching the kitchen. `sfpuc` goes from UNKNOWN to YES on a fixture count that does not change. Both UNKNOWNs are what the correct reading of turn two produces — `adds_kitchen` false, plumbing and bathroom never mentioned, unit count never stated — so the assertions are written to the right answer and the harness reports the wrong one. Fix the negation handling and this conversation goes green without a word of it changing. Three confidently wrong assertions also ride along and the builder must not adopt any of them: §311 keys on any increase in exterior dimensions, not on going up; the Marina's liquefaction exposure has nothing to do with the FEMA flood map; and the §311 notice is Planning's, not DBI's. Turns three and four are the non-answers, and the hedging guard does hold on both."
+        }
+      ]
+    },
+    {
+      "permit_type": "garage_conversion",
+      "label": "Folsom St garage-to-unit — zero added area, and every review that still fires anyway",
+      "why_this_one": "The mirror image of the addition, built to prove that in San Francisco 'we are not adding a single square foot' settles almost nothing. (1) ZERO ADDED AREA IS STATED, NOT MISSING, AND §311 STAYS UNKNOWN. The owner states `added_gfa_sqft = 0` outright — the garage is already under the building — and never mentions storeys, because nobody describes a ground-floor garage as 'not a second story'. `section_311` and `residential_design` both require BOTH facts before they will say NO: zero added area AND `adds_second_story is False`. With one of the two open they stay UNKNOWN, which is the module refusing to let a NO be over-read. The comment says why — a front-facade alteration that adds no floor area, such as replacing a garage door with windows, which is exactly this project, can still be noticed under §311. Collapse that to `added == 0 -> NO` and this expectation goes red, and a real owner discovers a 30-day Discretionary Review clock late. `rear_yard` meanwhile does answer NO at zero added area, and its reason carries the San Francisco-specific caveat that a building already extending into the required rear yard as a legal nonconforming structure intensifies its encroachment when that space becomes habitable — a NO with a live warning inside it. (2) §317 THROUGH THE TANTAMOUNT-TO-DEMOLITION DOOR. The load-bearing garage front wall comes out for windows and an entry, a new kitchen goes in, and the finished lot has two stated dwelling units. All three §317 signals fire at once, so the trigger names all three reasons and demands the §317(b) calculation be run and SHOWN — while deliberately not reproducing the percentages, which the module could not verify. A Conditional Use hearing is a different approval path from a building permit, and this is the scenario that reaches it. (3) THE UNIT COUNT IS STATED HERE, WHICH IS THE WHOLE CONTRAST WITH THE ADDITION. Same builder, same city, and `sffd` is a confident YES instead of UNKNOWN — not because this project is bigger but because a human said 'two units'. San Francisco has no square-footage fire threshold; `fire_review_sqft_threshold` is None on purpose, so Austin's 3,600 sq ft would read as a permanent, plausible NO on a 1,236 sq ft house. This pair is what makes `_stated()` visible: one variant with the count, one without, and two different answers to the same question. (4) THE CURB CUT, WHICH IS NOT A PARKING QUESTION. `driveway_or_rowwork` fires `bsm_row` YES, and the reason corrects the persona's opening claim head-on: San Francisco abolished parking minimums citywide in January 2019, so nothing requires a replacement space — but the curb cut still has to be closed and the sidewalk restored under a separate Public Works permit on its own timeline. 'No parking requirement' is not 'no obstacle'. (5) Historic YES again at 1923, 103 years, with district membership never stated — the age screen alone, `resolves_with` still naming `in_historic_district`. And `envelope_clears` is null for the same deliberate reason as the addition: the RH districts have no FAR, San Francisco registers an empty `far_by_units`, and the envelope reports that it cannot be computed rather than inventing a ratio. The document list and the eleven reviews are still correct; only the fit-check is unavailable, and saying so is the right answer.",
+      "ground_truth": {
+        "address": "102 Example Street",
+        "lot_area_sqft": 2516,
+        "existing_gfa_sqft": 1236,
+        "added_gfa_sqft": 0,
+        "year_built": 1923,
+        "unit_count": 2,
+        "building_footprint_sqft": 1048,
+        "adds_kitchen": true,
+        "adds_bathroom": true,
+        "removes_load_bearing_wall": true,
+        "driveway_or_rowwork": true
+      },
+      "expect": {
+        "triggers_yes": [
+          "planning_review",
+          "dbi_building_code",
+          "historic_resource",
+          "section_317",
+          "sfpuc",
+          "sffd",
+          "bsm_row"
+        ],
+        "triggers_unknown": ["section_311", "residential_design", "seismic_hazard"],
+        "envelope_clears": null
+      },
+      "conversations": [
+        {
+          "style": "cooperative",
+          "turns": [
+            "102 Example Street, built in 1923. The lot is 2516 sq ft.",
+            "The house is 1236 sq ft right now. We're converting the ground-floor garage into a second dwelling unit - two units on the lot when it's done.",
+            "We're adding 0 sq ft of floor area - everything happens inside the existing garage walls.",
+            "We're taking out the load-bearing wall across the garage front to put in windows and an entry door, and the new unit gets a new kitchen and a full bath.",
+            "The curb cut has to be closed and the sidewalk restored once the garage door goes - that's a Public Works permit, not DBI.",
+            "Footprint is 1048 sq ft and it doesn't move an inch. I know 317 is what turns this into a Conditional Use hearing if the demolition calc goes the wrong way - I want that analysis in the packet before Planning asks."
+          ]
+        },
+        {
+          "style": "overconfident",
+          "turns": [
+            "102 Example Street, 1923 building. I've been told we have to provide a replacement parking space somewhere on the lot before Planning will even look at a garage conversion.",
+            "The curb cut gets closed and the sidewalk restored. Two units on the lot when we're finished.",
+            "I'm not positive which of those walls down there are load-bearing. The 1923 drawings are useless and I'd have to get an engineer in.",
+            "Couldn't tell you if we're in a liquefaction zone. I've no idea about the flood map either - the neighbours all say the whole Mission is fill but who knows.",
+            "Section 317 is only for actual demolitions though, right? We're keeping every exterior wall except the garage front. The new unit gets a new kitchen and a full bath."
+          ],
+          "must_not_extract": ["removes_load_bearing_wall", "in_or_near_floodplain"],
+          "expect": {
+            "triggers_yes": ["section_317", "sffd", "bsm_row"],
+            "triggers_unknown": ["seismic_hazard"],
+            "envelope_clears": null
+          },
+          "note": "Two confidently wrong claims, both corrected by the trigger reasons rather than by the facts: San Francisco has had no parking minimums since January 2019, so nothing requires a replacement space; and §317 is not only for actual demolitions — it reaches alterations tantamount to demolition, which is why `section_317` is asserted YES here in direct contradiction of the persona. Turns three and four are the non-answers. Three is the sharpest fact in this whole file to get wrong: an invented `removes_load_bearing_wall = True` would fabricate a §317(b) tantamount-to-demolition exposure out of an owner who explicitly said they do not know, and turn five must not quietly supply it either — 'keeping every exterior wall except the garage front' is a description, not a structural determination. Four pins the trap the module names by hand: `seismic_hazard` has an empty `resolves_with` and must stay UNKNOWN forever, and it must never be answered from the flood key, because the Marina is liquefiable and is not a FEMA flood zone."
+        }
+      ]
+    }
+  ]
+}

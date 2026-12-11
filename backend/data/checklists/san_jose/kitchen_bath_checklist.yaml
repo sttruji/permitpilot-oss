@@ -1,0 +1,320 @@
+# San José Kitchen / Bathroom Remodel Permit Required Document Checklist
+#
+# Sources:
+#   - San José Building Division bulletin "Minor and Major Kitchen/Bathroom
+#     Remodels" (minor = online permit at SJPermits.org; major = plan review)
+#   - California Residential Code (CRC) R303.3 (bath ventilation), R308.4
+#     (safety glazing), R314 / R315 (smoke + CO alarms)
+#   - California Electrical Code (CEC) 210.8 (GFCI), 210.12 (AFCI),
+#     210.52 (kitchen small-appliance + counter receptacles), 210.11(C)(3)
+#     (bathroom branch circuit)
+#   - Title 24 Part 6 §150.0(k) residential lighting (high-efficacy, controls)
+#   - CALGreen 4.303 + SB 407 (water-conserving plumbing fixtures)
+#   - CMC 505 / ASHRAE 62.2 (kitchen range hood, makeup air)
+#
+# Phase 7 — drives Missing Document Agent against the `kitchen_remodel` and
+# `bathroom_remodel` permit types. Targets the *major* remodel path (plan
+# review required): wall / window configuration changes, framing changes, or
+# relocated / added fixtures and appliances. Packets that only swap fixtures
+# in place qualify for the SJPermits.org online minor permit and the agent
+# surfaces that as guidance rather than demanding full plans.
+#
+# required: always | conditional
+# condition: key implemented in `checklist_tools.CONDITION_SIGNALS` (corpus
+#            scan) and/or short-circuited from kitchen_bath_agent state fields
+#            in `evaluate_condition` (state-authoritative)
+# severity: critical | high | medium
+
+documents:
+  # ── Always Required (Major Kitchen / Bath Remodel) ──────────────────────────
+
+  - id: permit_application
+    name: "Building Permit Application"
+    aliases:
+      - permit application
+      - building permit application
+      - residential permit application
+      - remodel permit application
+    required: always
+    severity: critical
+    description: >
+      City permit application signed by the owner or contractor of record.
+      Must declare the scope (kitchen remodel, bathroom remodel, or both),
+      whether walls / windows / framing are modified, and whether fixtures
+      or appliances are relocated or added — this is what determines the
+      major-remodel plan-review path versus the online minor permit.
+
+  - id: scope_of_work
+    name: "Scope of Work Description"
+    aliases:
+      - scope of work
+      - work description
+      - project description
+      - description of work
+      - general notes
+    required: always
+    severity: high
+    description: >
+      Written scope describing exactly what is being removed, relocated,
+      added, and replaced. Reviewers use this to confirm the project was
+      routed to the correct permit path and that the plans cover every
+      declared trade (structural, electrical, plumbing, mechanical).
+
+  # ── The existing/proposed pair is TWO items, not one ──────────────────────
+  #
+  # These were a single checklist entry until 2026-08-17. A generated packet
+  # that dropped the existing-conditions plan and kept the proposed one scored
+  # as complete: the alias scan matched "floor plan" off the sheet that WAS
+  # there, and the half that was missing left no gap for it to find. One slot
+  # covering two deliverables can only ever answer "at least one of these".
+  #
+  # The existing-conditions aliases below were chosen against real plan sets,
+  # not invented. Real drawings almost never title a sheet "Floor Plan —
+  # Existing"; they carry the distinction in a demolition sheet or a wall
+  # legend ("EXISTING WALL / NEW / TO BE DEMOLISHED", "(E)" notation). Matching
+  # on sheet titles alone would have flagged correct packets.
+  #
+  # `existing and proposed` is deliberately NOT an alias. It appears in the
+  # general notes of new-construction ADU sets that have no existing plan at
+  # all, so it matches packets it should not.
+  - id: floor_plan_proposed
+    name: "Floor Plan — Proposed"
+    aliases:
+      - floor plan
+      - floor plans
+      - proposed floor plan
+      - first floor plan
+      - second floor plan
+      - new floor plan
+      - kitchen layout
+      - bathroom layout
+    required: always
+    severity: critical
+    plan_sheet: true
+    description: >
+      Dimensioned proposed floor plan (minimum 1/4" = 1'-0") of the remodeled
+      area showing walls, fixtures, appliances, cabinetry, doors, and windows.
+
+  - id: floor_plan_existing_conditions
+    name: "Floor Plan — Existing Conditions"
+    aliases:
+      - existing floor plan
+      - existing floor plans
+      - existing conditions plan
+      - demolition plan
+      - demolition floor plan
+      - demo plan
+      - existing wall
+      - existing walls
+      - existing to remain
+      - "(e) wall"
+      - line of existing
+      - to be demolished
+      - walls to be removed
+      - as-built plan
+    required: always
+    severity: critical
+    plan_sheet: true
+    description: >
+      The existing layout of the remodeled area, with the walls / new /
+      demolished legend. The side-by-side existing/proposed comparison is how
+      the reviewer verifies which walls and fixtures actually move — its
+      absence is the most common correction on remodel submittals.
+
+  - id: electrical_layout
+    name: "Electrical Plan / Layout"
+    aliases:
+      - electrical plan
+      - electrical layout
+      - lighting plan
+      - power plan
+      - receptacle layout
+      - outlet plan
+      - electrical legend
+    required: always
+    severity: high
+    description: >
+      Electrical layout for the remodeled rooms showing receptacle
+      locations (GFCI-protected per CEC 210.8 at kitchen counters and
+      bathrooms, AFCI per CEC 210.12), the two 20 A small-appliance
+      circuits and dedicated appliance circuits in kitchens, the 20 A
+      bathroom branch circuit, and switching. Lighting must be shown as
+      high-efficacy per Title 24 §150.0(k).
+
+  - id: title24_lighting
+    name: "Title 24 Lighting Compliance (§150.0(k))"
+    aliases:
+      - title 24
+      - title 24 lighting
+      - high efficacy
+      - high-efficacy
+      - JA8
+      - 150.0(k)
+      - energy compliance
+      - vacancy sensor
+      - lighting controls
+    required: always
+    severity: high
+    description: >
+      Documentation that all new / replaced luminaires are high-efficacy
+      (JA8-certified for screw-base), with required controls — vacancy
+      sensors or dimmers in bathrooms, dimmers or vacancy sensors for
+      most kitchen lighting. Shown as fixture schedule notes on the
+      electrical sheet or a CF1R-ALT form. Missing Title 24 lighting
+      notes are a frequent intake correction on remodel permits.
+
+  - id: water_fixture_compliance
+    name: "Water-Conserving Fixture Compliance (CALGreen / SB 407)"
+    aliases:
+      - calgreen
+      - water conserving
+      - water-conserving
+      - SB 407
+      - fixture flow rate
+      - 1.28 gpf
+      - low flow
+      - water efficiency
+    required: always
+    severity: medium
+    description: >
+      Notes or fixture schedule confirming CALGreen 4.303 / SB 407 flow
+      limits: toilets ≤ 1.28 gpf, showerheads ≤ 1.8 gpm, bathroom
+      faucets ≤ 1.2 gpm, kitchen faucets ≤ 1.8 gpm. SB 407 also requires
+      bringing ALL noncompliant fixtures in the dwelling up to standard
+      when permitted alteration work occurs — reviewers look for this
+      acknowledgement on remodel scopes.
+
+  - id: smoke_co_alarms
+    name: "Smoke + CO Alarm Compliance (CRC R314 / R315)"
+    aliases:
+      - smoke alarm
+      - smoke detector
+      - carbon monoxide
+      - CO alarm
+      - CO detector
+      - R314
+      - R315
+      - alarm self-certification
+    required: always
+    severity: high
+    description: >
+      Any permitted interior alteration triggers whole-dwelling smoke
+      alarm (CRC R314) and carbon-monoxide alarm (CRC R315) compliance.
+      Plans must note alarm locations (each bedroom, hallway outside
+      sleeping areas, each story) or include the city's self-
+      certification. One of the most commonly missed notes on remodel
+      packets.
+
+  - id: ventilation_exhaust
+    name: "Ventilation / Exhaust Plan"
+    aliases:
+      - exhaust fan
+      - bath fan
+      - range hood
+      - kitchen hood
+      - ventilation
+      - cfm
+      - makeup air
+      - ASHRAE 62.2
+    required: always
+    severity: high
+    description: >
+      Mechanical ventilation for the remodeled rooms: bathrooms need a
+      humidistat-controlled exhaust fan (min 50 cfm intermittent) per
+      CRC R303.3 / CALGreen 4.506; kitchens need a vented range hood
+      (min 100 cfm intermittent) per ASHRAE 62.2, with makeup air
+      required when exhaust exceeds 400 cfm. Show fan / hood locations,
+      CFM ratings, and duct termination to the exterior.
+
+  # ── Conditional: Structural Changes ─────────────────────────────────────────
+
+  - id: structural_plans
+    name: "Structural Plans / Calculations"
+    aliases:
+      - structural plan
+      - structural calc
+      - structural calculation
+      - beam calc
+      - header schedule
+      - framing plan
+      - shear wall
+      - load bearing
+      - engineered beam
+    required: conditional
+    condition: "structural_modifications"
+    severity: critical
+    description: >
+      Framing plans and calculations for any wall removal or opening
+      change — beam / header sizing, post and footing loads, and
+      connection details, prepared or stamped by a licensed engineer
+      when load-bearing elements are modified. San José requires plan
+      review (not the online minor permit) for any framing change, and
+      since 2026 a seismic assessment accompanies structural bathroom
+      alterations.
+
+  # ── Conditional: Plumbing Relocation ────────────────────────────────────────
+
+  - id: plumbing_plan
+    name: "Plumbing Plan / DWV Layout"
+    aliases:
+      - plumbing plan
+      - plumbing layout
+      - DWV
+      - drain waste vent
+      - waste and vent
+      - plumbing isometric
+      - fixture rough-in
+    required: conditional
+    condition: "kb_fixture_relocation"
+    severity: high
+    description: >
+      Plumbing layout showing relocated or added fixtures: drain, waste,
+      and vent routing, trap arm sizes, and water supply changes.
+      Required whenever fixtures move or the fixture count increases —
+      the exact trigger that pushes a remodel from the online minor
+      permit into plan review.
+
+  # ── Conditional: Window / Door Changes ──────────────────────────────────────
+
+  - id: window_door_schedule
+    name: "Window / Door Schedule + Safety Glazing Notes"
+    aliases:
+      - window schedule
+      - door schedule
+      - safety glazing
+      - tempered glass
+      - tempered glazing
+      - R308
+      - egress window
+      - window replacement
+    required: conditional
+    condition: "kb_window_door_change"
+    severity: high
+    description: >
+      Schedule of new / modified windows and doors with sizes, U-factor
+      / SHGC (Title 24), and safety-glazing callouts per CRC R308.4 —
+      tempered glass is required for glazing within 60 in of a tub or
+      shower floor and near doors. Altering a window opening (frame,
+      flange, or size) makes the project a major remodel.
+
+  # ── Conditional: Gas Appliance Work ─────────────────────────────────────────
+
+  - id: gas_line_diagram
+    name: "Gas Line Diagram / Piping Plan"
+    aliases:
+      - gas line
+      - gas piping
+      - gas diagram
+      - gas isometric
+      - fuel gas
+      - gas range
+      - gas cooktop
+    required: conditional
+    condition: "kb_gas_work"
+    severity: high
+    description: >
+      Gas piping diagram for new, relocated, or extended gas lines
+      (range, cooktop, oven) — pipe sizing per CPC Chapter 12 with
+      developed lengths and total BTU demand. Converting gas to
+      electric (induction) instead triggers electrical-circuit scope,
+      not gas scope.

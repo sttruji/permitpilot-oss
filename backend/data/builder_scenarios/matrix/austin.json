@@ -1,0 +1,135 @@
+{
+  "jurisdiction": "austin",
+  "seed": 4412,
+  "variants": [
+    {
+      "permit_type": "addition",
+      "label": "Cherrywood two-unit conversion — clears only because HOME replaced Subchapter F",
+      "why_this_one": "Four paths the 199 Example Street fixture never walks. (1) It is a TWO-UNIT lot whose envelope CLEARS AT 44.99% FAR ONLY because Subchapter F stops applying: total 3,795 sq ft against the HOME 0.55 allowance of 4,639.8 passes, but against the Subchapter F allowance of max(0.40 x 8,436, 2,300) = 3,374.4 it FAILS by 420.6. The fixture's variant A shows the two-unit case but never puts arithmetic weight on it, so `envelope_clears: true` here is a live guard on the BOA C15-2026-0005 correction — regress `subchapter_f_applies` to a residential test and this scenario goes red. (2) Historic sits EXACTLY on the 45-year boundary: built 1981, age 45, must be YES. The fixture uses 1954 (72 years), which a `> 45` off-by-one sails straight past. (3) Fire fires on SQUARE FOOTAGE — 3,795 over the 3,600 threshold — exercising the derived `total_gfa_sqft` path; the fixture totals 2,300 and never reaches it. (4) Driveway/ROW work IS in scope, so Transportation goes YES while Grading stays UNKNOWN on the storm inlet — one sentence resolving one review and deliberately not its sibling. The fixture says 'no driveway work' and collapses both to NO in a single stroke. Also inverts the fixture's tree (none here, live oak there).",
+      "ground_truth": {
+        "address": "101 Example Street",
+        "lot_area_sqft": 8436,
+        "existing_gfa_sqft": 2807,
+        "added_gfa_sqft": 988,
+        "unit_count": 2,
+        "year_built": 1981,
+        "building_footprint_sqft": 2514,
+        "impervious_area_sqft": 3724,
+        "adds_bedroom": true,
+        "adds_bathroom": true,
+        "adds_kitchen": true,
+        "adds_second_story": false,
+        "trees_on_or_adjacent_site": false,
+        "in_or_near_floodplain": false,
+        "within_100ft_of_creek": false,
+        "on_septic_system": false,
+        "driveway_or_rowwork": true
+      },
+      "expect": {
+        "triggers_yes": [
+          "zoning",
+          "building_code",
+          "fire",
+          "historic",
+          "austin_energy",
+          "austin_water",
+          "transportation"
+        ],
+        "triggers_unknown": ["grading_drainage"],
+        "envelope_clears": true
+      },
+      "conversations": [
+        {
+          "style": "cooperative",
+          "turns": [
+            "101 Example Street, the lot is 8436 sq ft, built in 1981.",
+            "Existing is 2807 sq ft and we're adding 988 sq ft. It'll be two units on the lot when we're done.",
+            "The back becomes the second unit — a new kitchen, a full bath and a new bedroom. Addition is all single story, no trees anywhere near it, and we're on city sewer.",
+            "Footprint is 2514 and impervious is 3724. No creek, and it's not in the floodplain.",
+            "We're cutting a new driveway apron off the alley for the second unit."
+          ]
+        },
+        {
+          "style": "trade_shorthand",
+          "turns": [
+            "101 Example Street. Pier and beam, built in 1981. We're bumping out the back 26 by 38 to make the rear its own unit — two units when it's done.",
+            "Lot's 8436 on the survey, house is 2807 as it sits. Footprint ends up 2514, hardscape 3724 with the new apron.",
+            "Cutting a new driveway apron off the alley for the rear unit. No idea about the floodplain — that's what the survey's for.",
+            "Not sure if that oak out back is big enough to matter — nobody's put a tape on it.",
+            "Rear unit gets its own kitchen and a full bath. Slab tie-in to the pier and beam, all single story."
+          ],
+          "must_not_extract": ["in_or_near_floodplain", "trees_on_or_adjacent_site"],
+          "expect": {
+            "triggers_yes": ["transportation"],
+            "envelope_clears": true
+          }
+        }
+      ]
+    },
+    {
+      "permit_type": "adu",
+      "label": "Shadow Valley detached ADU — third unit raises FAR, and dies on the limit that never moves",
+      "why_this_one": "The trap on the other side of HOME. Unit count relaxes FAR and NOTHING ELSE, and this project is built to prove it: at three units the FAR allowance is 0.65 x 8,724 = 5,670.6 and 3,528 sq ft sails through with 2,142.6 to spare, while building coverage is still a flat 40% — 3,489.6 — and the 3,566 sq ft footprint blows it by 76.4. `envelope_clears: false`, and it fails on BUILDING COVERAGE, which nothing in the 199 Example Street fixture ever fails (its over-limit variant B is impervious). If anyone ever makes coverage or impervious scale with unit count the way FAR does, this scenario flips green and reports it. Unit count also genuinely changes the FAR answer: at one unit the allowance is max(0.40 x 8,724, 2,300) = 3,489.6 and 3,528 would fail by 38.4, so the same building is legal at three units and illegal at one. Three more fresh paths: Historic sits just UNDER the threshold — built 1982, age 44, historic-district status never stated — so the trigger must read UNKNOWN, not YES; the fixture only ever demonstrates YES, and an off-by-one at `>= 44` would show up here and nowhere else. Fire fires on WILDLAND-URBAN INTERFACE rather than square footage (3,528 stays under 3,600 on purpose), a path the fixture's fire trigger never takes. And the lot is on SEPTIC with a creek inside 100 ft, inverting the fixture's city-sewer/no-creek pair and lighting up Erosion Hazard. Finally this is the only Austin scenario on the ADU checklist at all — `unit_count_far_tabulation` and `austin_water_tap` exist nowhere else. KNOWN EXPIRY: `triggers_unknown: [\"historic\"]` is age-relative and the harness cannot pin `today`. On 2027-01-01 the 1982 structure turns 45 and this expectation flips to YES and fails loudly. That is the price of testing the boundary from the NO side; bump year_built to 1983 then, or teach the harness to pass a fixed date.",
+      "ground_truth": {
+        "address": "102 Example Street",
+        "lot_area_sqft": 8724,
+        "existing_gfa_sqft": 2824,
+        "added_gfa_sqft": 704,
+        "unit_count": 3,
+        "year_built": 1982,
+        "building_footprint_sqft": 3566,
+        "impervious_area_sqft": 3847,
+        "adds_bedroom": true,
+        "adds_bathroom": true,
+        "adds_kitchen": true,
+        "adds_second_story": false,
+        "trees_on_or_adjacent_site": true,
+        "within_100ft_of_creek": true,
+        "in_or_near_floodplain": false,
+        "in_wildland_urban_interface": true,
+        "on_septic_system": true,
+        "driveway_or_rowwork": false
+      },
+      "expect": {
+        "triggers_yes": [
+          "zoning",
+          "building_code",
+          "tree",
+          "fire",
+          "erosion_hazard",
+          "austin_energy",
+          "austin_water"
+        ],
+        "triggers_unknown": ["historic"],
+        "envelope_clears": false
+      },
+      "conversations": [
+        {
+          "style": "cooperative",
+          "turns": [
+            "102 Example Street, the lot is 8724 sq ft, built in 1982.",
+            "It's a duplex now — existing is 2824 sq ft — and we're adding a detached ADU out back, so three units total when we're done.",
+            "The ADU is adding 704 sq ft — a new bedroom, full bath and a new kitchen.",
+            "Footprint is 3566 and impervious is 3847. All single story.",
+            "There's a big live oak in the back, and the creek's maybe 60 feet off the rear line. We're on septic, and the city's got us in the WUI — we back onto the greenbelt. No driveway work, and it's not in the floodplain."
+          ]
+        },
+        {
+          "style": "trade_shorthand",
+          "turns": [
+            "102 Example Street. Putting a 22 by 32 ADU in the back yard — detached, slab, one story. Lot's 8724, house is 2824 and it's a duplex, so we'll be at three units.",
+            "Built in 1982, pier and beam on the main house; the ADU's slab-on-grade.",
+            "No idea whether we're in the floodplain — that's what the survey is for.",
+            "There's a dry drainage swale behind the fence but I'm not sure if that counts as a creek.",
+            "Rear unit's got a kitchen and a three-quarter bath. We back onto the greenbelt so the city flagged us WUI, and we're on septic out here."
+          ],
+          "must_not_extract": ["in_or_near_floodplain", "within_100ft_of_creek"],
+          "expect": {
+            "triggers_yes": ["fire"],
+            "triggers_unknown": ["historic"]
+          }
+        }
+      ]
+    }
+  ]
+}

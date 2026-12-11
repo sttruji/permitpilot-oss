@@ -1,0 +1,6 @@
+fastapi[testing]
+pytest
+pytest-asyncio
+httpx
+factory-boy
+PyMuPDF>=1.24.0  # PDF rendering tests (fitz)

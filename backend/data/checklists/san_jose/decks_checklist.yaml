@@ -1,0 +1,337 @@
+# San José Residential Deck Permit Required Document Checklist
+#
+# Sources:
+#   - San José Building Division — Decks page (Standard Plan Review path)
+#   - San José Form 351 — Single-Family / Duplex Project Submittal Checklist
+#   - California Residential Code (CRC):
+#       R105.2 — permit exemption (NOT exempt if attached, >200 sf, >30" above
+#                grade, or serving a required exit door)
+#       R301.5 — design live load 40 psf residential deck/balcony
+#       R311.7 — stair geometry (7-3/4" max rise / 10" min tread / 36" min width
+#                / 6'-8" headroom; handrail required at ≥4 risers)
+#       R312.1 — guards required >30" above grade; CA amendment height ≥42";
+#                4" sphere rule for balusters
+#       R317   — decay protection (pressure-treated, redwood, cedar)
+#       R317.3 — fasteners in PT lumber: G185 hot-dip galvanized or stainless
+#       R337   — wildland-urban interface (CBC Ch 7A) ignition-resistant deck
+#                materials in mapped WUI zones
+#       R407   — wood column protection above grade
+#       R507   — the core deck section:
+#         R507.3 footings, R507.4 posts, R507.5 beams, R507.6 joists,
+#         R507.9 ledger attachment with bolt schedule + flashing,
+#         R507.9.2 lateral load tension tie — 2× hold-downs @ 1500 lb each
+#                  (the single most-cited deck correction in CA plan check)
+#   - SJ Title 20 Ch 20.30 — residential zoning setbacks; decks >30" above
+#     grade count as accessory structures for setback + lot-coverage purposes
+#
+# Phase 7 — drives Missing Document Agent against the `decks` permit type.
+# Targets Standard Plan Review (the only SJ deck path for any deck requiring
+# a permit at all — there is no online minor-permit path for decks). The
+# agent surfaces routing to Standard Plan Review when the packet only shows
+# a low-profile freestanding ≤200 sf ≤30" deck that's actually permit-exempt
+# under CRC R105.2, but otherwise expects a full plan set.
+#
+# required: always | conditional
+# condition: key implemented in `checklist_tools.CONDITION_SIGNALS` (corpus
+#            scan) and/or short-circuited from decks_agent state fields
+#            in `evaluate_condition` (state-authoritative)
+# severity: critical | high | medium
+
+documents:
+  # ── Always Required (Standard Plan Review Submittal) ────────────────────────
+
+  - id: permit_application
+    name: "Building Permit Application"
+    aliases:
+      - permit application
+      - building permit application
+      - residential permit application
+      - deck permit application
+    required: always
+    severity: critical
+    description: >
+      City permit application signed by the owner or contractor of record.
+      Issued from SJPermits.org and uploaded with the plan set to SJePlans
+      for the Standard Plan Review service that all permit-required decks
+      pass through. Must declare scope (attached or freestanding, height
+      above grade, whether stairs and guards are included).
+
+  - id: submittal_checklist_form_351
+    name: "Submittal Checklist — Form 351"
+    aliases:
+      - form 351
+      - submittal checklist
+      - single-family submittal
+      - project scope
+      - "351"
+    required: always
+    severity: high
+    description: >
+      San José Form 351 — Single-Family and Duplex Properties Project
+      Submittal Checklist, with Project Scope marked as "Deck" (Other line).
+      Signed by the design professional or owner-builder. Intake will not
+      accept a plan set without it.
+
+  - id: property_owner_acknowledgement
+    name: "Property Owner Acknowledgement / Authorization"
+    aliases:
+      - owner acknowledgement
+      - owner-builder declaration
+      - owner authorization
+      - property owner declaration
+      - owner consent
+      - owner-builder
+    required: always
+    severity: high
+    description: >
+      Signed acknowledgement from the property owner authorizing the project
+      and (when applicable) the owner-builder declaration. Required before
+      the application can be accepted by intake; routinely missing on
+      contractor-prepared deck packets.
+
+  - id: site_plan
+    name: "Site Plan — Setbacks + Lot Coverage + Deck Footprint"
+    aliases:
+      - site plan
+      - plot plan
+      - survey
+      - setbacks
+      - property line
+      - lot coverage
+      - easement
+    required: always
+    severity: critical
+    plan_sheet: true
+    description: >
+      Dimensioned site plan showing all property lines, existing structures,
+      easements, the proposed deck footprint with distances to every
+      property line, and a lot-coverage calculation. Decks >30" above grade
+      are treated as accessory structures for setback compliance under SJ
+      Title 20 Ch 20.30; encroachment into front, side, or rear setbacks is
+      a top intake rejection.
+
+  - id: framing_plan
+    name: "Framing Plan — Joists / Beams / Posts"
+    aliases:
+      - framing plan
+      - deck framing
+      - joist layout
+      - joist plan
+      - beam layout
+      - structural plan
+      - structural framing
+    required: always
+    severity: critical
+    plan_sheet: true
+    description: >
+      Dimensioned framing plan showing joist size, species, spacing, and
+      span (per CRC R507.6 span tables for prescriptive decks), beam size
+      and span (R507.5), post locations and size (R507.4 — minimum 6×6 for
+      most spans), and ledger location if attached. Spans that exceed R507
+      tables must be backed by structural calcs.
+
+  - id: foundation_plan
+    name: "Foundation Plan — Footings / Piers"
+    aliases:
+      - foundation plan
+      - footing plan
+      - pier plan
+      - pier footing
+      - concrete pier
+      - footing detail
+      - footing schedule
+    required: always
+    severity: high
+    plan_sheet: true
+    description: >
+      Footing layout with each footing's size and embedment depth called
+      out, post-to-footing connection (post base hardware — Simpson ABU,
+      CB, or equivalent), and footing sizing tied to tributary deck area
+      per CRC R507.3. Missing footing-depth callouts are a recurring
+      San José correction.
+
+  - id: elevations_height_callouts
+    name: "Elevations — Height Above Grade + Guard Heights"
+    aliases:
+      - elevation
+      - elevations
+      - section
+      - deck elevation
+      - height above grade
+      - finish grade
+      - deck height
+    required: always
+    severity: high
+    plan_sheet: true
+    description: >
+      Elevations or sections showing deck walking-surface height above
+      finish grade at every point. Drives the >30" determination that
+      triggers guardrails (CRC R312.1, 42" CA) and the engineered
+      structural-calc requirement. Must also show finished guard height
+      where applicable.
+
+  - id: connection_details
+    name: "Connection Details — Post-Beam / Joist Hanger / Post Base"
+    aliases:
+      - connection detail
+      - post to beam
+      - post-to-beam
+      - joist hanger
+      - hanger schedule
+      - post base
+      - post cap
+      - simpson connector
+      - hardware schedule
+      - "LUS"
+      - "ABU"
+      - "BC"
+    required: always
+    severity: critical
+    plan_sheet: true
+    description: >
+      Per-connection details for post-to-footing (post base with standoff
+      per CRC R407.3), post-to-beam (post cap), and beam/joist (joist
+      hangers — Simpson LUS or equivalent). Each detail must call out the
+      hardware model number and the fastener schedule. CRC R317.3 requires
+      G185 hot-dip-galvanized or stainless fasteners in pressure-treated
+      lumber; plain steel callouts are a correction.
+
+  # ── Conditional: Stairs Present ─────────────────────────────────────────────
+
+  - id: stair_detail
+    name: "Stair Detail — Stringer / Rise / Run / Headroom"
+    aliases:
+      - stair detail
+      - stair section
+      - stringer detail
+      - stair plan
+      - tread
+      - riser
+      - stair stringer
+    required: conditional
+    condition: "deck_has_stairs"
+    severity: high
+    description: >
+      Stair stringer attachment, riser height (max 7-3/4"), tread depth
+      (min 10"), clear width (min 36"), and headroom (min 6'-8") per CRC
+      R311.7. Required whenever the deck includes stairs. CRC R303.7 stair
+      illumination note is often missed.
+
+  # ── Conditional: Guards Required (>30") or Stairs ──────────────────────────
+
+  - id: guardrail_handrail_detail
+    name: "Guardrail / Handrail Detail with Post Connection"
+    aliases:
+      - guardrail
+      - guard rail
+      - handrail
+      - guard detail
+      - baluster
+      - picket
+      - top rail
+      - guardrail post
+    required: conditional
+    condition: "deck_guards_required"
+    severity: critical
+    description: >
+      Guardrail detail showing 42" minimum height (CA amendment to CRC
+      R312.1 — stricter than IRC's 36"), 4" sphere rule for baluster
+      spacing, and the guardrail-post-to-deck-framing connection (the
+      single most-flagged guard correction in San José). Handrail detail
+      required on any stair with 4 or more risers (CRC R311.7.8), with
+      handrail height 34–38" and graspable cross-section.
+
+  # ── Conditional: Attached to Dwelling (ledger present) ─────────────────────
+
+  - id: ledger_attachment_detail
+    name: "Ledger Attachment Detail with Bolt Schedule + Flashing"
+    aliases:
+      - ledger
+      - ledger board
+      - ledger detail
+      - ledger attachment
+      - band joist
+      - rim joist
+      - flashing
+      - through-bolt
+    required: conditional
+    condition: "deck_attached_to_dwelling"
+    severity: critical
+    description: >
+      Ledger-to-band-joist attachment detail per CRC R507.9: bolt or lag
+      diameter and spacing schedule (staggered, 2" min from edges),
+      flashing per R703.4 (Z-flashing over the ledger and behind the
+      siding), and prohibition on attaching to brick veneer or cantilevers.
+      The detail (or its absence) is the first thing a plan checker looks
+      for on an attached deck.
+
+  - id: lateral_tension_tie_detail
+    name: "Lateral Load Tension Tie Detail (R507.9.2)"
+    aliases:
+      - lateral tie
+      - tension tie
+      - lateral load
+      - hold down
+      - hold-down
+      - DTT2Z
+      - DTT1Z
+      - 1500 lb
+      - "R507.9.2"
+    required: conditional
+    condition: "deck_attached_to_dwelling"
+    severity: critical
+    description: >
+      Two hold-down tension devices rated 1500 lb each per CRC R507.9.2,
+      connecting the deck framing to the dwelling floor framing through
+      the band joist. Simpson DTT2Z is the canonical hardware. The
+      single most-cited correction on attached decks in California plan
+      review — omit it and the deck cannot be approved.
+
+  # ── Conditional: Engineered (elevated >30", pool/spa, non-prescriptive) ────
+
+  - id: structural_calcs_pe_stamp
+    name: "Structural Calculations — Stamped by CA Engineer"
+    aliases:
+      - structural calc
+      - structural calculation
+      - engineer stamp
+      - p.e. stamp
+      - pe stamp
+      - lateral analysis
+      - structural analysis
+      - beam calc
+      - column calc
+    required: conditional
+    condition: "deck_needs_engineering"
+    severity: critical
+    description: >
+      Structural calculations stamped by a California-licensed civil or
+      structural engineer. Required when the deck is elevated (>30" above
+      grade), supports a pool or spa, integrates with a retaining wall,
+      or uses spans / connections outside the prescriptive R507 tables.
+      San José Standard Plan Review will return non-prescriptive decks
+      that lack a stamped calc package.
+
+  # ── Conditional: Wildland-Urban Interface ──────────────────────────────────
+
+  - id: wui_materials_note
+    name: "WUI Ignition-Resistant Materials Note (R337 / CBC Ch 7A)"
+    aliases:
+      - WUI
+      - wildland urban
+      - wildland-urban
+      - ignition resistant
+      - ignition-resistant
+      - "R337"
+      - "chapter 7A"
+      - "ch 7a"
+      - fire-rated decking
+    required: conditional
+    condition: "deck_wui_zone"
+    severity: high
+    description: >
+      CRC R337 / CBC Chapter 7A ignition-resistant material compliance
+      note for decks in San José Fire Department WUI / Very High Fire
+      Hazard Severity Zones. Walking surfaces must be either non-combustible,
+      heavy-timber, or pass SFM 12-7A-4 / -4A testing; the plan set
+      should call out the specific listed decking product.

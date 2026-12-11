@@ -1,0 +1,368 @@
+# San José Residential Garage Conversion — Required Document Checklist
+#
+# First-class garage-conversion permit type (extracted from the ADU workflow,
+# 2026-07-01). Covers BOTH conversion paths:
+#   (a) garage → ADU / JADU  (state ADU law applies — no replacement parking,
+#       SJ ADU forms required), and
+#   (b) garage → non-ADU habitable space (rec room / bedroom / office —
+#       replacement off-street parking per SJ Title 20 Ch. 20.90 applies).
+#
+# Research sources (Phase 1, 2026-07-01):
+#   - City of Milpitas "Residential Garage Conversion" plan-requirements
+#     handout (12/02/24, 2022 code cycle) — neighboring jurisdiction:
+#     https://www.milpitas.gov/DocumentCenter/View/1054/Garage-Conversion-Plan-Requirements-PDF
+#   - City of San José ADU Permit Service page:
+#     https://www.sanjoseca.gov/business/development-services-permit-center/building-permit-services-appointments/adu-permit-service
+#   - SJ Municipal Code Title 20 Ch. 20.90 (parking / loading):
+#     https://library.municode.com/ca/san_jose/codes/code_of_ordinances?nodeId=TIT20ZO_CH20.90PALO
+#   - Gov. Code 66314 (formerly 65852.2) — no replacement parking for
+#     garage-conversion ADUs:
+#     https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=66314
+#   - City of South Gate Garage Conversion ADU Standard Plan (real 9-sheet
+#     city plan set used as the deep-scan test packet):
+#     https://www.cityofsouthgate.org/files/assets/public/v/1/2-car-garage-conversion.pdf
+#
+# required: always | conditional
+# condition: key evaluated by tools/checklist_tools.evaluate_condition —
+#            garage-conversion keys (gc_*) are short-circuited by the
+#            garage_conversion_agent state flags BEFORE corpus keyword scans.
+# severity: critical | high | medium
+
+documents:
+  # ── Always Required ─────────────────────────────────────────────────────────
+
+  - id: permit_application
+    name: "Building Permit Application"
+    aliases:
+      - permit application
+      - building permit application
+      - application for permit
+      - combination permit
+      - building application
+    required: always
+    severity: critical
+    description: >
+      Completed City of San José building (combination) permit application.
+      Garage conversions require a combined building / electrical /
+      mechanical / plumbing permit.
+
+  - id: site_plot_plan
+    name: "Site / Plot Plan"
+    aliases:
+      - site plan
+      - plot plan
+      - site drawing
+      - site layout
+      - property plot
+    required: always
+    severity: critical
+    plan_sheet: true
+    description: >
+      Shows property lines, all existing buildings, the garage to be
+      converted with dimensions to property lines, north arrow, adjacent
+      streets, and existing plus proposed off-street parking.
+
+  # ── The existing/proposed pair is TWO items, not one ──────────────────────
+  #
+  # These were a single checklist entry until 2026-08-17. A generated packet
+  # that dropped the existing-conditions plan and kept the proposed one scored
+  # as complete: the alias scan matched "floor plan" off the sheet that WAS
+  # there, and the half that was missing left no gap for it to find. One slot
+  # covering two deliverables can only ever answer "at least one of these".
+  #
+  # The existing-conditions aliases below were chosen against real plan sets,
+  # not invented. Real drawings almost never title a sheet "Floor Plan —
+  # Existing"; they carry the distinction in a demolition sheet or a wall
+  # legend ("EXISTING WALL / NEW / TO BE DEMOLISHED", "(E)" notation). Matching
+  # on sheet titles alone would have flagged correct packets.
+  #
+  # `existing and proposed` is deliberately NOT an alias. It appears in the
+  # general notes of new-construction ADU sets that have no existing plan at
+  # all, so it matches packets it should not.
+  - id: floor_plan_proposed
+    name: "Floor Plan — Proposed"
+    aliases:
+      - floor plan
+      - floor plans
+      - proposed floor plan
+      - first floor plan
+      - second floor plan
+      - new floor plan
+      - room layout
+      - plan view
+    required: always
+    severity: critical
+    plan_sheet: true
+    description: >
+      Proposed floor plan showing the new rooms in the converted garage with
+      each room's use labeled and dimensioned.
+
+  - id: floor_plan_existing_conditions
+    name: "Floor Plan — Existing Conditions"
+    aliases:
+      - existing floor plan
+      - existing floor plans
+      - existing conditions plan
+      - demolition plan
+      - demolition floor plan
+      - demo plan
+      - existing wall
+      - existing walls
+      - existing to remain
+      - "(e) wall"
+      - line of existing
+      - to be demolished
+      - walls to be removed
+      - as-built plan
+    required: always
+    severity: critical
+    plan_sheet: true
+    description: >
+      The existing rooms of the house and the garage as it stands, with (E)/(N)
+      labeling to distinguish existing from new construction.
+
+  - id: building_elevations
+    name: "Building Elevations"
+    aliases:
+      - elevations
+      - exterior elevations
+      - building elevation
+      - front elevation
+      - side elevation
+    required: always
+    severity: high
+    plan_sheet: true
+    description: >
+      Exterior elevations of every side receiving new work — most
+      importantly the facade where the garage door is removed and infilled
+      with a new wall, windows, or door.
+
+  - id: title24_energy
+    name: "Title 24 Energy Compliance (CF1R-ALT)"
+    aliases:
+      - title 24
+      - t24
+      - cf1r
+      - cf1r-alt
+      - energy compliance
+      - energy calculations
+      - energy compliance report
+    required: always
+    severity: critical
+    description: >
+      California Energy Code compliance documentation for the newly
+      conditioned space — typically CF1R-ALT-01-E (Residential
+      Alterations). Newly conditioned garage area needs insulation,
+      fenestration (max U-0.30 / SHGC 0.23), and equipment compliance.
+
+  - id: garage_door_infill_detail
+    name: "Garage Door Opening Infill Detail"
+    aliases:
+      - infill detail
+      - garage door infill detail
+      - opening infill detail
+      - infill framing detail
+      - header detail
+    required: always
+    severity: high
+    plan_sheet: true
+    description: >
+      Construction detail for removing the garage door and framing the new
+      exterior wall in the opening — framing, sheathing/siding, connection
+      to the existing header, and the foundation or curb under the new
+      wall (garage slabs often lack a footing at the door opening).
+
+  - id: electrical_plan
+    name: "Electrical Plan"
+    aliases:
+      - electrical plan
+      - electrical layout
+      - lighting plan
+      - receptacle layout
+      - panel schedule
+      - load calculation
+    required: always
+    severity: high
+    plan_sheet: true
+    description: >
+      Electrical layout for the converted space — receptacle spacing per
+      CEC 210.52, GFCI (210.8) and AFCI (210.12) protection, lighting,
+      smoke/CO alarm locations, and a panel schedule / load calculation
+      showing the service is adequate.
+
+  - id: property_owner_acknowledgement
+    name: "Property Owner Acknowledgement / Authorization"
+    aliases:
+      - owner authorization
+      - owner acknowledgement
+      - owner acknowledgment
+      - owner consent
+      - property owner declaration
+      - owner affidavit
+    required: always
+    severity: high
+    description: >
+      Signed property-owner authorization for the work (owner-builder
+      declaration or contractor authorization on the application).
+
+  - id: mechanical_heating_plan
+    name: "Mechanical / Heating Plan"
+    aliases:
+      - mechanical plan
+      - mechanical / heating plan
+      - heating plan
+      - hvac plan
+      - mechanical drawings
+      - duct layout
+    required: always
+    severity: medium
+    plan_sheet: true
+    description: >
+      Heating for the converted space — CRC R303.10 requires every
+      habitable room to be heatable to 68°F (portable heaters do not
+      comply). Show the heat source (extended ducts, mini-split, etc.),
+      duct sizes, and equipment specifications.
+
+  - id: smoke_co_alarm_notes
+    name: "Smoke / Carbon Monoxide Alarm Notes"
+    aliases:
+      - smoke alarm
+      - smoke detector
+      - carbon monoxide alarm
+      - co alarm
+      - co detector
+      - smoke and carbon monoxide
+    required: always
+    severity: medium
+    description: >
+      CRC R314/R315 — smoke alarms in each sleeping room, outside sleeping
+      areas, and on every story; CO alarms outside sleeping areas. Both are
+      verified at final inspection for any permitted alteration; locations
+      must be shown on the floor plan or noted.
+
+  - id: calgreen_checklist
+    name: "CALGreen / Green Building Checklist"
+    aliases:
+      - CALGreen checklist
+      - CALGreen residential checklist
+      - CALGreen mandatory measures
+      - Cal Green checklist
+      - green building checklist
+      - green building standards checklist
+      - mandatory measures checklist
+    required: always
+    severity: medium
+    description: >
+      California Green Building Standards Code mandatory-measures
+      checklist for residential additions and alterations.
+
+  # ── Conditionally Required ──────────────────────────────────────────────────
+
+  - id: adu_forms
+    name: "San José ADU Forms (Universal Checklist + Form 312)"
+    aliases:
+      - adu universal checklist
+      - universal checklist
+      - form 312
+      - adu checklist
+      - property owner declaration
+    required: conditional
+    condition: "gc_is_adu"
+    severity: critical
+    description: >
+      Required when the garage is converted to an ADU or JADU — the San
+      José ADU Universal Checklist and the Property Owner Declaration
+      (Form 312), plus a JADU deed restriction (Form 313) if applicable.
+
+  - id: parking_replacement_plan
+    name: "Replacement Parking Plan / Exhibit"
+    aliases:
+      - replacement parking
+      - parking plan
+      - parking exhibit
+      - off-street parking
+      - new driveway
+      - parking spaces
+    required: conditional
+    condition: "gc_non_adu"
+    severity: high
+    description: >
+      Non-ADU conversions eliminate required covered/off-street parking —
+      San José Title 20 Ch. 20.90 requires the site plan to show compliant
+      replacement spaces. (Garage-conversion ADUs are exempt from
+      replacement parking under Gov. Code 66314.)
+
+  - id: fire_separation_docs
+    name: "Fire Separation / Rated Assembly Details"
+    aliases:
+      - fire separation
+      - fire-rated
+      - fire rated assembly
+      - 1-hour fire
+      - one-hour fire
+      - fire wall
+      - dwelling unit separation
+    required: conditional
+    condition: "gc_fire_separation_required"
+    severity: high
+    plan_sheet: true
+    description: >
+      Required when part of the garage remains a garage (CRC R302.6
+      dwelling/garage separation — 1/2" gypsum walls, 5/8" Type X ceiling,
+      self-closing door) or when the conversion creates an ADU (min 1-hour
+      dwelling-unit separation, STC 45, foundation to roof sheathing).
+
+  - id: egress_window_schedule
+    name: "Egress Window / Door Schedule"
+    aliases:
+      - egress window
+      - window schedule
+      - emergency escape
+      - rescue opening
+      - escape and rescue
+    required: conditional
+    condition: "gc_has_bedroom"
+    severity: high
+    description: >
+      Every new sleeping room needs an emergency escape and rescue opening
+      per CRC R310.1 — 5.0 sq ft clear at grade level (5.7 elsewhere), min
+      24" clear height, 20" clear width, sill no more than 44" above floor.
+      Provide a window schedule demonstrating compliance.
+
+  - id: plumbing_plan
+    name: "Plumbing Plan"
+    aliases:
+      - plumbing plan
+      - waste and vent
+      - drain waste vent
+      - dwv
+      - water line
+      - gas piping
+    required: conditional
+    condition: "gc_new_plumbing"
+    severity: medium
+    plan_sheet: true
+    description: >
+      Required when the conversion adds a bathroom, kitchen, laundry, or
+      wet bar — one-line waste/vent, water, and gas layouts with fixture
+      units, pipe sizes, and connection to the existing lateral per CPC.
+
+  - id: structural_calcs
+    name: "Structural Details / Calculations"
+    aliases:
+      - structural calculations
+      - structural calcs
+      - structural details
+      - framing plan
+      - foundation plan
+      - shear wall
+      - engineer
+    required: conditional
+    condition: "gc_structural_modifications"
+    severity: high
+    plan_sheet: true
+    description: >
+      Required for bearing/shear wall changes, new or enlarged openings in
+      existing walls, a raised floor over the slab, or equipment over 400
+      lbs. Garage-front walls are often narrow shear panels — infilling or
+      altering them can require engineered lateral design.

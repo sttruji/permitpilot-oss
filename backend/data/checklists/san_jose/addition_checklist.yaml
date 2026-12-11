@@ -1,0 +1,357 @@
+# San José Residential Addition — Required Document Checklist
+#
+# Permit type: addition (Phase 7, 2026-07-06).
+# Covers: single-story room additions, second-story additions, master-suite
+# expansions, sunroom / patio enclosures converted to conditioned space, and
+# kitchen/family-room bump-outs on single-family and duplex properties.
+#
+# San José permit path (research 2026-07-06, 2025 CRC/CEC/Title 24 basis):
+#   - Additions UNDER 500 sq ft may qualify for Over-the-Counter (OTC)
+#     review at the Permit Center; 500 sq ft and over go through the
+#     Residential Service with full SJePlans electronic plan review.
+#   - A PLANNING Single-Family House Permit (SFHP) is required on top of the
+#     building permit when: the house/addition exceeds 30 ft or 2 stories,
+#     FAR exceeds 0.45, the site is within 100 ft of a riparian corridor on
+#     a lot ≥ 1/2 acre, the property is on the Historic Resources Inventory,
+#     or ≥ 10,000 sq ft of impervious surface is created/altered.
+#     Second-story additions qualify for administrative (Director-level)
+#     approval only when the second-story floor area is ≤ 60% of the first
+#     floor (incl. attached garage) AND the addition sits 10 ft behind the
+#     required front setback.
+#   - Fire sprinklers: San José Fire Code — when the addition brings the
+#     total gross floor area over 3,600 sq ft, the ENTIRE dwelling must be
+#     sprinklered (NFPA 13D), not just the new area.
+#   - Zoning stays in the pipeline for this type: additions change setbacks,
+#     lot coverage (40% cap in R-1-8), height, and FAR.
+#
+# Research sources (Phase 1, 2026-07-06):
+#   - SJ Residential Permit Service (OTC <500 sq ft split):
+#     https://www.sanjoseca.gov/business/development-services-permit-center/building-permit-services-appointments/residential-permit-service
+#   - SJ Single-Family House Permit page (SFHP triggers):
+#     https://www.sanjoseca.gov/your-government/departments-offices/planning-building-code-enforcement/planning-division/start-a-new-project-or-use/applications-and-appointments/single-family-house-permit
+#   - SJ Municipal Code Ch. 20.30 Residential Zoning Districts (setbacks,
+#     40% lot coverage, 30 ft / 2 stories, 20.30.280 rear-setback exception):
+#     https://library.municode.com/ca/san_jose/codes/code_of_ordinances?nodeId=TIT20ZO_CH20.30REZODI
+#   - SJ Fire Code Ch. 17.12 (3,600 sq ft whole-house sprinkler trigger):
+#     https://library.municode.com/ca/san_jose/codes/code_of_ordinances?nodeId=TIT17BUCO_CH17.12CISAJOFICO
+#   - CEC Title 24 Part 6 §150.2 additions + CF1R-ADD-01-E prescriptive form:
+#     https://www.energy.ca.gov/filebrowser/download/8298?fid=8298
+#   - 2025 California Energy Code §150.2:
+#     https://codes.iccsafe.org/s/CAEC2025P1/subchapter-9-single-family-residential-buildings-additions-and-alterations-to-existing-residential-buildings/CAEC2025P1-Ch09-Sec150.2
+#   - SJePlans file-format requirements:
+#     https://permitplace.com/san-jose-electronic-plan-review-file-format-requirements/
+#
+# required: always | conditional
+# condition: key evaluated by tools/checklist_tools.evaluate_condition —
+#            addition keys (add_*) are short-circuited by the
+#            addition_agent state flags BEFORE corpus keyword scans.
+# severity: critical | high | medium
+
+documents:
+  # ── Always Required ─────────────────────────────────────────────────────────
+
+  - id: permit_application
+    name: "Building Permit Application"
+    aliases:
+      - permit application
+      - building permit application
+      - application for permit
+      - permit app
+      - sjpermits
+    required: always
+    severity: critical
+    description: >
+      City of San José building permit application — started at
+      SJPermits.org with plans uploaded to SJePlans for additions of
+      500 sq ft or more; additions under 500 sq ft may qualify for
+      Over-the-Counter review.
+
+  - id: site_plan_setbacks
+    name: "Site Plan with Setbacks & Lot Coverage"
+    aliases:
+      - site plan
+      - plot plan
+      - site plan with setbacks
+      - lot coverage calculation
+      - property lines
+    required: always
+    severity: critical
+    description: >
+      Dimensioned site plan showing property lines, the existing dwelling,
+      the addition footprint, distances to all property lines, and a lot
+      coverage calculation. Additions must meet SJ Title 20 Ch. 20.30
+      setbacks (R-1-8 typical: 20 ft front, 5 ft side, 20–25 ft rear) and
+      the 40% lot-coverage cap — the single most common Planning-desk
+      bounce for addition submittals.
+
+  # ── The existing/proposed pair is TWO items, not one ──────────────────────
+  #
+  # These were a single checklist entry until 2026-08-17. A generated packet
+  # that dropped the existing-conditions plan and kept the proposed one scored
+  # as complete: the alias scan matched "floor plan" off the sheet that WAS
+  # there, and the half that was missing left no gap for it to find. One slot
+  # covering two deliverables can only ever answer "at least one of these".
+  #
+  # The existing-conditions aliases below were chosen against real plan sets,
+  # not invented. Real drawings almost never title a sheet "Floor Plan —
+  # Existing"; they carry the distinction in a demolition sheet or a wall
+  # legend ("EXISTING WALL / NEW / TO BE DEMOLISHED", "(E)" notation). Matching
+  # on sheet titles alone would have flagged correct packets.
+  #
+  # `existing and proposed` is deliberately NOT an alias. It appears in the
+  # general notes of new-construction ADU sets that have no existing plan at
+  # all, so it matches packets it should not.
+  - id: floor_plan_proposed
+    name: "Floor Plan — Proposed"
+    aliases:
+      - floor plan
+      - floor plans
+      - proposed floor plan
+      - first floor plan
+      - second floor plan
+      - new floor plan
+    required: always
+    severity: critical
+    description: >
+      Fully dimensioned proposed floor plan with room labels and the
+      addition's square footage called out.
+
+  - id: floor_plan_existing_conditions
+    name: "Floor Plan — Existing Conditions"
+    aliases:
+      - existing floor plan
+      - existing floor plans
+      - existing conditions plan
+      - demolition plan
+      - demolition floor plan
+      - demo plan
+      - existing wall
+      - existing walls
+      - existing to remain
+      - "(e) wall"
+      - line of existing
+      - to be demolished
+      - walls to be removed
+      - as-built plan
+    required: always
+    severity: critical
+    description: >
+      The existing layout, distinguishing existing walls from walls to be
+      removed. Reviewers reject packets that show only the proposed state —
+      this item is that rejection, made checkable.
+
+  - id: exterior_elevations
+    name: "Exterior Elevations"
+    aliases:
+      - elevations
+      - exterior elevation
+      - north elevation
+      - south elevation
+      - building height
+    required: always
+    severity: high
+    description: >
+      Elevations of every affected side showing the addition's height,
+      roof lines, and exterior materials. Height over 30 ft or a third
+      story triggers a Planning Single-Family House Permit.
+
+  - id: foundation_plan
+    name: "Foundation Plan & Details"
+    aliases:
+      - foundation plan
+      - footing detail
+      - foundation detail
+      - slab plan
+      - anchor bolt
+    required: always
+    severity: high
+    description: >
+      Foundation plan for the addition with footing sizes/depths (CRC
+      R403), connection to the existing foundation, anchor bolting, and
+      holdown locations. Unclear new-to-existing foundation connection is
+      a recurring correction.
+
+  - id: framing_plan
+    name: "Roof / Floor Framing Plan"
+    aliases:
+      - framing plan
+      - roof framing
+      - floor framing
+      - ceiling joist
+      - rafter plan
+      - beam schedule
+    required: always
+    severity: high
+    description: >
+      Framing plans with member sizes, spans, headers, and beams (CRC
+      R301, R502, R802). Missing beam sizes and connection details are a
+      top plan-check correction for additions.
+
+  - id: cross_section
+    name: "Building Cross-Section"
+    aliases:
+      - cross section
+      - building section
+      - wall section
+      - typical section
+    required: always
+    severity: medium
+    description: >
+      At least one full section through the addition showing foundation,
+      wall assembly, insulation, ceiling height, and roof construction.
+
+  - id: title24_energy
+    name: "Title 24 Energy Compliance (CF1R-ADD)"
+    aliases:
+      - title 24
+      - cf1r
+      - cf1r-add
+      - energy compliance
+      - energy calculations
+      - "150.2"
+    required: always
+    severity: high
+    description: >
+      Energy Code §150.2 compliance for the addition — CF1R-ADD-01
+      prescriptive form (additions ≤ 1,000 sq ft; glazing capped at
+      120 sq ft / 25% CFA for the 400–700 sq ft tier) or a performance
+      CF1R. Values on the form must match the plans exactly (window
+      sizes, R-values, HVAC) — mismatches are a top correction.
+
+  - id: calgreen_checklist
+    name: "CALGreen Residential Checklist"
+    aliases:
+      - CALGreen checklist
+      - CALGreen residential checklist
+      - CALGreen mandatory measures
+      - Cal Green checklist
+      - green building checklist
+      - green building standards checklist
+      - mandatory measures checklist
+    required: always
+    severity: medium
+    description: >
+      CALGreen residential measures apply to additions; San José expects
+      the residential CALGreen checklist in the plan set.
+
+  - id: smoke_co_note
+    name: "Smoke / CO Alarm Note"
+    aliases:
+      - smoke alarm
+      - smoke detector
+      - carbon monoxide
+      - co alarm
+      - "r314"
+      - "r315"
+    required: always
+    severity: medium
+    description: >
+      A permitted addition triggers smoke alarms (CRC R314) and CO alarms
+      (R315) throughout the ENTIRE dwelling, not just the addition — the
+      plans need a note and device locations.
+
+  - id: electrical_plan
+    name: "Electrical Plan"
+    aliases:
+      - electrical plan
+      - electrical layout
+      - receptacle layout
+      - lighting plan
+      - panel schedule
+    required: always
+    severity: medium
+    description: >
+      Receptacle/lighting layout for the new rooms with AFCI protection
+      (CEC 210.12) and receptacle spacing (210.52); new bedrooms and
+      habitable rooms are fully AFCI territory.
+
+  # ── Conditional ─────────────────────────────────────────────────────────────
+
+  - id: structural_calcs
+    name: "Structural Calculations"
+    aliases:
+      - structural calculations
+      - structural calcs
+      - lateral analysis
+      - shear wall schedule
+      - engineering calculations
+      - stamped calculations
+    required: conditional
+    condition: add_structural_calcs_required
+    severity: high
+    description: >
+      Engineered calcs with lateral analysis, shear wall design, and
+      holdown hardware — required for second-story additions and any
+      design outside CRC prescriptive limits. Missing lateral analysis on
+      second-story projects is a classic multi-round correction.
+
+  - id: sfhp_planning_approval
+    name: "Single-Family House Permit (Planning Approval)"
+    aliases:
+      - single-family house permit
+      - single family house permit
+      - sfhp
+      - planning approval
+      - planning permit
+      - development permit
+    required: conditional
+    condition: add_sfhp_required
+    severity: critical
+    description: >
+      Planning-level Single-Family House Permit — required when the
+      addition exceeds 30 ft or 2 stories, FAR exceeds 0.45, the site is
+      near a riparian corridor, on the Historic Resources Inventory, or
+      creates ≥ 10,000 sq ft of impervious surface. Building review will
+      not finalize without the Planning approval in the package.
+
+  - id: fire_sprinkler_plan
+    name: "Fire Sprinkler Plan (NFPA 13D)"
+    aliases:
+      - fire sprinkler
+      - sprinkler plan
+      - nfpa 13d
+      - "13d"
+      - sprinkler system
+    required: conditional
+    condition: add_sprinklers_triggered
+    severity: high
+    description: >
+      San José Fire Code — when the addition pushes total gross floor
+      area over 3,600 sq ft, the entire dwelling must be sprinklered.
+      A deferred-submittal note is acceptable at intake, but the trigger
+      must be acknowledged on the plans.
+
+  - id: egress_window_schedule
+    name: "Egress Window Schedule (New Bedrooms)"
+    aliases:
+      - egress window
+      - window schedule
+      - emergency escape
+      - "r310"
+      - net clear opening
+    required: conditional
+    condition: add_new_bedroom
+    severity: high
+    description: >
+      Every new sleeping room needs an emergency escape and rescue
+      opening (CRC R310 — 5.7 sq ft net clear, 44" max sill) documented
+      in a window schedule with net-clear dimensions.
+
+  - id: plumbing_plan
+    name: "Plumbing / Mechanical Plan"
+    aliases:
+      - plumbing plan
+      - dwv
+      - gas piping
+      - water heater
+      - mechanical plan
+      - hvac plan
+      - duct layout
+    required: conditional
+    condition: add_new_plumbing
+    severity: medium
+    description: >
+      DWV/water/gas layout when the addition includes a bathroom, kitchen,
+      or laundry, plus heating for the new habitable space (CRC R303.10) —
+      new or extended ducts trigger HERS duct-leakage testing under
+      §150.2(b).

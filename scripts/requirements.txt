@@ -1,0 +1,7 @@
+# Phase 0 script dependencies — minimal set, no database required
+anthropic>=0.40.0
+pypdf>=4.2.0
+httpx>=0.27.0
+pyyaml>=6.0.0
+python-dotenv>=1.0.0
+openai>=1.30.0   # optional — only needed for build_rag_index.py embeddings

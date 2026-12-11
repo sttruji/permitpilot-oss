@@ -1,0 +1,248 @@
+# Austin, TX — Garage Conversion / Carport / Porch Enclosure checklist
+#
+# Sources:
+#   - Garage Conversion and Carport/Porch Enclosure Permit Application
+#     https://www.austintexas.gov/sites/default/files/files/Development_Services/RES_GarageConversionAndCarportPorchEnclosurePermitApplication.pdf
+#   - Building Criteria Manual 4.4.0; City Code Ch. 25-12 (2024 IRC / IECC)
+#
+# ── The single most important jurisdictional difference in this file ──
+# Austin ELIMINATED minimum off-street parking requirements citywide in late
+# 2023. Converting a garage therefore triggers NO replacement-parking
+# requirement. San José's workflow does the opposite: a non-ADU conversion
+# pulls in a Title 20 Ch. 20.90 replacement-parking review. Running the San
+# José logic here would produce a confident, wrong finding — which is the
+# reason the workflow registry is keyed on (jurisdiction, permit_type) rather
+# than permit_type alone.
+#
+# Also absent in Austin: Form 312 / Form 313, the ADU owner-occupancy
+# declaration (HOME removed owner-occupancy), and any JADU category.
+
+documents:
+  - id: permit_application
+    name: "Garage Conversion / Carport / Porch Enclosure Permit Application"
+    aliases:
+      - permit application
+      - garage conversion
+      - carport enclosure
+      - porch enclosure
+      - building permit application
+    required: always
+    severity: critical
+    description: >
+      Filed via the Garage Conversion / Carport / Porch Enclosure web form in
+      AB+C. 5-business-day review. Must declare the intended use of the
+      converted space and the "Trade Permits Required" selection.
+
+  # ── The existing/proposed pair is TWO items, not one ──────────────────────
+  #
+  # These were a single checklist entry until 2026-08-17. A generated packet
+  # that dropped the existing-conditions plan and kept the proposed one scored
+  # as complete: the alias scan matched "floor plan" off the sheet that WAS
+  # there, and the half that was missing left no gap for it to find. One slot
+  # covering two deliverables can only ever answer "at least one of these".
+  #
+  # The existing-conditions aliases below were chosen against real plan sets,
+  # not invented. Real drawings almost never title a sheet "Floor Plan —
+  # Existing"; they carry the distinction in a demolition sheet or a wall
+  # legend ("EXISTING WALL / NEW / TO BE DEMOLISHED", "(E)" notation). Matching
+  # on sheet titles alone would have flagged correct packets.
+  #
+  # `existing and proposed` is deliberately NOT an alias. It appears in the
+  # general notes of new-construction ADU sets that have no existing plan at
+  # all, so it matches packets it should not.
+  - id: floor_plan_proposed
+    name: "Floor Plan — Proposed"
+    aliases:
+      - floor plan
+      - floor plans
+      - proposed floor plan
+      - first floor plan
+      - second floor plan
+      - new floor plan
+    required: always
+    severity: critical
+    description: >
+      Arrangement of all new and existing walls with dimensions and the use of
+      each space, plus BCM 4.4.0 content: scale, ceiling heights, door and
+      window sizes or schedule, smoke and CO detector locations, plumbing
+      fixture locations, and room square footages.
+
+  - id: floor_plan_existing_conditions
+    name: "Floor Plan — Existing Conditions"
+    aliases:
+      - existing floor plan
+      - existing floor plans
+      - existing conditions plan
+      - demolition plan
+      - demolition floor plan
+      - demo plan
+      - existing wall
+      - existing walls
+      - existing to remain
+      - "(e) wall"
+      - line of existing
+      - to be demolished
+      - walls to be removed
+      - as-built plan
+    required: always
+    severity: critical
+    description: >
+      The garage as it stands today — layout, dimensions, and what is being
+      removed. The reviewer cannot scope a conversion without seeing what is
+      being converted.
+
+  - id: site_plot_plan
+    name: "Plot / Site Plan"
+    aliases:
+      - site plan
+      - plot plan
+      - survey
+    required: always
+    severity: high
+    description: >
+      To-scale plot plan showing the structure, property lines and setbacks.
+      Note that parking is NOT shown for replacement purposes — Austin has no
+      parking minimum — but setbacks and impervious cover still apply.
+
+  - id: garage_door_infill_detail
+    name: "Garage Door Opening Infill Detail"
+    aliases:
+      - garage door
+      - door infill
+      - infill
+      - exterior wall
+      - header
+      - curb
+    required: conditional
+    condition: gc_garage_door_infill_required
+    severity: critical
+    description: >
+      The garage door opening must be framed and finished as an exterior wall,
+      with structural engineering for the new header/framing and exterior
+      materials matching the existing dwelling. Reviewers check the finish
+      match explicitly — a filled opening that reads as a former garage door is
+      a correction.
+
+  - id: energy_compliance_iecc
+    name: "2024 IECC Compliance — Insulation and HVAC"
+    aliases:
+      - energy compliance
+      - iecc
+      - insulation
+      - r-value
+      - hvac
+      - conditioned space
+    required: always
+    severity: critical
+    description: >
+      Converted space must be brought to current IECC standards: insulated
+      walls, ceiling AND slab, plus conditioning (HVAC). Slab insulation is the
+      item most often missed — a garage slab is uninsulated by construction.
+
+  - id: electrical_plan
+    name: "Electrical Plan / Panel Schedule (2023 NEC)"
+    aliases:
+      - electrical plan
+      - panel schedule
+      - receptacle
+      - circuit
+      - gfci
+      - afci
+    required: always
+    severity: high
+    description: >
+      Receptacle spacing, lighting, AFCI/GFCI protection and any panel change
+      for the newly habitable space, per the 2023 NEC as adopted.
+
+  - id: smoke_co_alarms
+    name: "Smoke and Carbon Monoxide Alarm Locations"
+    aliases:
+      - smoke alarm
+      - smoke detector
+      - carbon monoxide
+      - co detector
+    required: always
+    severity: high
+    description: >
+      Required throughout the converted space and interconnected with the
+      existing dwelling's alarms per the 2024 IRC as adopted.
+
+  # ── Conditional ───────────────────────────────────────────────────────────
+  - id: egress_window_schedule
+    name: "Egress Window Schedule (bedroom conversion)"
+    aliases:
+      - egress window
+      - emergency escape
+      - bedroom egress
+      - window schedule
+    required: conditional
+    condition: gc_has_bedroom
+    severity: critical
+    description: >
+      Converting to a sleeping room requires at least one compliant emergency
+      escape and rescue opening — net clear opening area, minimum opening
+      height and width, and maximum sill height.
+
+  - id: plumbing_plan
+    name: "Plumbing Plan (2024 UPC)"
+    aliases:
+      - plumbing plan
+      - bathroom
+      - kitchenette
+      - fixture
+      - dwv
+      - water heater
+    required: conditional
+    condition: gc_new_plumbing
+    severity: high
+    description: >
+      Fixture layout with supply and DWV routing where a bathroom, kitchenette
+      or laundry is added. Triggers a plumbing trade permit and Austin Water
+      review of tap capacity.
+
+  - id: structural_calculations
+    name: "Structural Calculations"
+    aliases:
+      - structural calculations
+      - engineer
+      - bearing wall
+      - shear
+      - foundation
+    required: conditional
+    condition: gc_structural_modifications
+    severity: high
+    description: >
+      Engineer-sealed calculations where the conversion alters bearing or
+      lateral elements, adds a raised floor, or introduces loads the existing
+      slab and framing were not designed for.
+
+  - id: fire_separation_detail
+    name: "Fire Separation Detail (partial conversion)"
+    aliases:
+      - fire separation
+      - garage to remain
+      - remaining garage
+      - separation
+      - one hour
+    required: conditional
+    condition: gc_fire_separation_required
+    severity: high
+    description: >
+      Required where part of the garage remains a garage, or where the
+      conversion creates a separate dwelling unit — separation assembly between
+      the garage and habitable space per the 2024 IRC as adopted.
+
+  - id: historic_review_documentation
+    name: "Historic Review Documentation (structure 45+ years old)"
+    aliases:
+      - historic
+      - historic district
+      - historic review
+      - year built
+    required: conditional
+    condition: atx_structure_45_years_or_older
+    severity: medium
+    description: >
+      A garage conversion changes an exterior elevation, so Historic
+      Preservation review matters more here than for interior-only work when
+      the structure is 45 years or older.

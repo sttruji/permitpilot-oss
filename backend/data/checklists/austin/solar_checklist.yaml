@@ -1,0 +1,212 @@
+# Austin, TX — Solar / Storage submittal checklist
+#
+# Source: Austin Energy Solar Permitting Manual (published May 2026)
+#   https://austinenergy.com/-/media/Project/Websites/AustinEnergy/Green-Power/Solar/AustinEnergy_SolarPermittingManual.pdf
+# Plus: Austin Energy Distribution Interconnection Guide; City Code Ch. 25-12
+#   (2023 NEC as adopted).
+#
+# The Austin solar path is structurally different from San José's:
+#   - There is no SolarAPP+ and no PG&E NEM interconnection. The permit is an
+#     Auxiliary Power Electrical Permit (EP) filed in AB+C.
+#   - Standard rooftop PV needs NO building permit.
+#   - Ground-mount and building-integrated PV (solar shingles) INSIDE city
+#     limits DO need Residential Plan Review + engineer-stamped plans + a
+#     Building Permit. In the ETJ or outside city limits they do not.
+#   - Austin Energy is the utility AND a city department, so its reviews are
+#     inside the permit path.
+#
+# Deliberately absent (San José-only): SolarAPP+ eligibility, PG&E NEM-3
+# interconnection application, CFC 1207 / CRC R324 / R328 citations, Title 24
+# Part 6 solar mandate.
+
+documents:
+  # ── Always required (all Auxiliary Power EPs) ─────────────────────────────
+  - id: aux_power_ep_application
+    name: "Auxiliary Power Electrical Permit (EP) Application"
+    aliases:
+      - auxiliary power
+      - electrical permit application
+      - ep application
+      - ab+c application
+      - auxiliary power ep
+    required: always
+    severity: critical
+    description: >
+      Filed in Austin Build + Connect as Application Type Electrical, Sub Type
+      Residential, Work Type Auxiliary Power. Required for ALL solar DG, energy
+      storage and interconnected spinning generators in Austin Energy
+      territory. The assigned electrical contractor must be registered with the
+      City of Austin.
+
+  - id: dgpa
+    name: "Distributed Generation Planning Application (DGPA)"
+    aliases:
+      - dgpa
+      - distributed generation planning application
+      - distributed generation application
+    required: always
+    severity: critical
+    description: >
+      Mandatory upload for every Auxiliary Power EP. The single most commonly
+      missed Austin solar document — there is no San José analog, so packets
+      prepared for California submittal never contain it.
+
+  - id: wire_diagram
+    name: "Wire Diagram / Design Packet (single-line diagram)"
+    aliases:
+      - wire diagram
+      - single line diagram
+      - single-line diagram
+      - one line diagram
+      - sld
+      - design packet
+      - electrical diagram
+    required: always
+    severity: critical
+    description: >
+      Wire diagram or design packet for the proposed system, showing array
+      configuration, inverter(s), disconnects, conductor and OCPD sizing, and
+      the point of interconnection per the 2023 NEC as adopted by Austin.
+
+  - id: interconnection_agreement
+    name: "Austin Energy Interconnection Agreement"
+    aliases:
+      - interconnection agreement
+      - residential interconnection
+      - customer power production
+    required: always
+    severity: critical
+    description: >
+      Now required for ALL residential DG projects (and commercial at/over
+      500 kW-ac). Must be reviewed and approved by Austin Energy staff before
+      permit activation.
+
+  - id: equipment_spec_sheets
+    name: "Equipment Spec Sheets (modules, inverters, ESS)"
+    aliases:
+      - spec sheet
+      - specification sheet
+      - datasheet
+      - cut sheet
+      - module datasheet
+      - inverter datasheet
+    required: always
+    severity: high
+    description: >
+      Manufacturer datasheets for modules, inverters and any storage. The
+      capacity figures on these sheets must agree with the DGPA and the wire
+      diagram — Austin Energy explicitly cross-checks them.
+
+  - id: capacity_figures_consistency
+    name: "DG Capacity + Inverter Output Figures (consistent across documents)"
+    aliases:
+      - dg capacity
+      - inverter output
+      - total der inverter capacity
+      - kw-ac
+      - kw-dc
+      - main dg disconnect
+      - storage capacity
+    required: always
+    severity: critical
+    description: >
+      Existing and additional solar DC rating (kW-dc), existing and additional
+      ESS storage capacity (kWh), existing and additional inverter capacity
+      (kW-ac), ESS real continuous output power, and Total DER Inverter
+      Capacity. These must match across the application, the DGPA, the wire
+      diagram and the spec sheets. Also required: Main DG Disconnect amperage —
+      the SOLAR disconnect rating, not the property service rating. DC-coupled
+      projects split Total DER Inverter Capacity half into additional solar
+      inverter capacity and half into additional ESS output.
+
+  # ── Conditional ───────────────────────────────────────────────────────────
+  - id: building_permit_plan_set
+    name: "Building Permit + Engineer-Stamped Plan Set (ground-mount / solar shingles)"
+    aliases:
+      - building permit
+      - engineer stamped
+      - engineer-stamped
+      - stamped plan set
+      - structural plan
+      - ground mount
+      - solar shingle
+    required: conditional
+    condition: atx_requires_building_permit
+    severity: critical
+    description: >
+      Ground-mounted systems and building-integrated PV (solar shingles) inside
+      Austin city limits require City of Austin Residential Plan Review, an
+      engineer-stamped plan set, a corresponding Building Permit, and a CoA
+      inspection. The same systems in the ETJ or outside city limits do not.
+      Confirm which side of the city limit the address falls on — the required
+      document set differs substantially.
+
+  - id: ess_dg_plan_review
+    name: "Energy Storage Documentation (Austin Energy DG Plan Review)"
+    aliases:
+      - energy storage
+      - battery storage
+      - ess
+      - powerwall
+      - ul 9540
+      - battery backup
+    required: conditional
+    condition: atx_ess_present
+    severity: high
+    description: >
+      Any project including an ESS goes through Austin Energy DG Plan Review
+      (DGPR) in addition to the EP. Provide ESS listing, capacity in kWh and
+      kW-ac, and whether the ESS is installed on the solar side of the PV
+      meter. Failing DGPR more than twice incurs a re-review fee.
+
+  - id: transformer_capacity_review
+    name: "Transformer Capacity / DG Planning Review Documentation (≥25 kW-ac)"
+    aliases:
+      - transformer capacity
+      - downtown network
+      - spinning generator
+      - 25 kw
+    required: conditional
+    # NOT atx_ess_present. Having a battery triggers DG Plan Review, which is
+    # the separate `ess_dg_plan_review` item. This review fires at 25 kW-ac
+    # combined, on the Downtown Network, or with a grid-parallel generator —
+    # exactly what this item's own name and aliases already said.
+    condition: atx_transformer_capacity_review
+    severity: medium
+    description: >
+      Triggered when combined solar + ESS output is ≥25 kW-ac, when
+      interconnecting to the Downtown Network, or for an interconnected
+      spinning generator. Residential systems at or above 25 kW-ac are
+      uncommon but do occur with large ESS pairings.
+
+  - id: espa_upgrade_permit
+    name: "ESPA + 'Upgrade' EP (utility-side service work)"
+    aliases:
+      - espa
+      - electric service planning
+      - upgrade permit
+      - service upgrade
+      - meter can
+      - service lateral
+    required: conditional
+    condition: atx_utility_side_work
+    severity: high
+    description: >
+      An ESPA and a separate 'Upgrade' EP are required when the scope touches
+      the utility side of the meter; customer-side work is a 'Repair' EP. All
+      related permits must reach Final status before the final solar inspection
+      can be scheduled.
+
+  - id: meter_photo
+    name: "Photo of Existing Meter / DG Equipment"
+    aliases:
+      - meter photo
+      - photo of meter
+      - existing meter
+      - meter variance
+    required: conditional
+    condition: atx_utility_side_work
+    severity: medium
+    description: >
+      Optional but routinely requested supporting upload. An approved Meter
+      Variance form belongs here when the meter location is non-standard.

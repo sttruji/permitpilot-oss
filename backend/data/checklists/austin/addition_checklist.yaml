@@ -1,0 +1,318 @@
+# Austin, TX — New Construction & Addition submittal checklist
+#
+# Sources (see docs/research/austin_permits.md for the full trail):
+#   - Austin Development Services, Residential Plan Review
+#     https://www.austintexas.gov/page/residential-plan-review
+#   - Building Criteria Manual 4.4.0 — Residential Submittal Requirements
+#   - City Code Ch. 25-12 (technical codes): 2024 IRC, 2023 NEC, 2024 UPC/UMC,
+#     2024 IECC, 2024 IFC/IWUIC — adopted 2025-07-10
+#   - LDC Ch. 25-2 zoning; Subchapter F (McMansion) FAR / coverage / tent
+#   - HOME Phase 1 & 2 (up to 3 units on SF-1/2/3; FAR 0.40/0.55/0.65)
+#   - City Code §25-8-621 (Protected tree) / §25-8-641 (Heritage tree)
+#
+# NOT applicable in Austin (deliberately absent — these are San José items):
+#   Title 24 / CF1R energy forms, CALGreen checklist, HERS verification,
+#   seismic lateral + holdown schedules, SJePlans routing, Form 312/313.
+#   Austin's energy path is the 2024 IECC and the governing lateral load is
+#   WIND, not seismic.
+#
+# Review clock: 10 business days per cycle. Partial submittals are rejected
+# at intake rather than corrected in review, so completeness is the schedule.
+
+documents:
+  # ── Always required ───────────────────────────────────────────────────────
+  - id: permit_application
+    name: "Residential Building Permit Application (New Construction or Addition)"
+    aliases:
+      - permit application
+      - building permit application
+      - new construction or addition
+      - residential permit application
+      - ab+c application
+    required: always
+    severity: critical
+    description: >
+      The New Construction & Addition application, submitted through the Austin
+      Build + Connect (AB+C) portal. Must declare the full scope and the
+      "Trade Permits Required" selection so electrical, plumbing and mechanical
+      permits can issue alongside the building permit.
+
+  - id: site_plot_plan
+    name: "Plot / Site Plan (to scale)"
+    aliases:
+      - site plan
+      - plot plan
+      - survey
+      - site plot plan
+    required: always
+    severity: critical
+    description: >
+      To-scale plot plan showing property boundaries, all existing and proposed
+      structures with dimensions, distances to every property line, easements,
+      driveway and right-of-way work, and septic location if applicable. If the
+      plan is revised it must be re-stamped by Austin Water before the building
+      permit can proceed.
+
+  - id: zoning_tabulations
+    name: "FAR / Building Coverage / Impervious Cover Tabulation"
+    aliases:
+      - floor to area ratio
+      - far calculation
+      - impervious cover
+      - building coverage
+      - gross floor area
+      - subchapter f
+    required: always
+    severity: critical
+    description: >
+      Explicit tabulation of gross floor area and FAR, building coverage, and
+      impervious cover against the applicable limits. Subchapter F caps a
+      single-unit lot at FAR 0.40 (2,300 sq ft minimum allowance), 40% building
+      coverage and 45% impervious cover; HOME raises FAR to 0.55 for two units
+      and 0.65 for three. Zoning review recomputes these from the site plan —
+      omitting the math is a routine correction.
+
+  # ── The existing/proposed pair is TWO items, not one ──────────────────────
+  #
+  # These were a single checklist entry until 2026-08-17. A generated packet
+  # that dropped the existing-conditions plan and kept the proposed one scored
+  # as complete: the alias scan matched "floor plan" off the sheet that WAS
+  # there, and the half that was missing left no gap for it to find. One slot
+  # covering two deliverables can only ever answer "at least one of these".
+  #
+  # The existing-conditions aliases below were chosen against real plan sets,
+  # not invented. Real drawings almost never title a sheet "Floor Plan —
+  # Existing"; they carry the distinction in a demolition sheet or a wall
+  # legend ("EXISTING WALL / NEW / TO BE DEMOLISHED", "(E)" notation). Matching
+  # on sheet titles alone would have flagged correct packets.
+  #
+  # `existing and proposed` is deliberately NOT an alias. It appears in the
+  # general notes of new-construction ADU sets that have no existing plan at
+  # all, so it matches packets it should not.
+  - id: floor_plan_proposed
+    name: "Floor Plan — Proposed"
+    aliases:
+      - floor plan
+      - floor plans
+      - proposed floor plan
+      - first floor plan
+      - second floor plan
+      - new floor plan
+    required: always
+    severity: critical
+    description: >
+      Per BCM 4.4.0: drawing scale, room labels, wall measurements, ceiling
+      heights, doors and windows with sizes or a schedule, smoke and CO
+      detector locations, plumbing fixture locations, handrail/guardrail
+      locations, and room square footages.
+
+  - id: floor_plan_existing_conditions
+    name: "Floor Plan — Existing Conditions"
+    aliases:
+      - existing floor plan
+      - existing floor plans
+      - existing conditions plan
+      - demolition plan
+      - demolition floor plan
+      - demo plan
+      - existing wall
+      - existing walls
+      - existing to remain
+      - "(e) wall"
+      - line of existing
+      - to be demolished
+      - walls to be removed
+      - as-built plan
+    required: always
+    severity: critical
+    description: >
+      The existing-conditions plan, showing the structure as it stands before
+      the addition. BCM 4.4.0 requires both existing and proposed whenever
+      walls, windows, doors or fixtures change — which an addition always
+      does. A demolition plan satisfies this where it shows the existing
+      layout and what is being removed.
+
+  - id: exterior_elevations
+    name: "Exterior Elevations"
+    aliases:
+      - elevation
+      - elevations
+      - exterior elevation
+      - building elevation
+    required: always
+    severity: high
+    description: >
+      All affected elevations with existing and proposed grade, overall
+      heights, and finish materials. Elevations are what Zoning uses to check
+      the Subchapter F tent envelope, which begins 15 ft above grade at the
+      side setback line.
+
+  - id: foundation_plan
+    name: "Foundation Plan and Details"
+    aliases:
+      - foundation plan
+      - slab plan
+      - pier and beam
+      - foundation detail
+    required: always
+    severity: critical
+    description: >
+      Foundation plan with details, including the connection between new and
+      existing foundations where an addition ties in. May be replaced by a
+      Structural Verification Report on qualifying projects.
+
+  - id: framing_wind_bracing
+    name: "Framing Plan and Wind Bracing"
+    aliases:
+      - framing plan
+      - roof framing
+      - floor framing
+      - wind bracing
+      - braced wall
+      - wall bracing
+    required: always
+    severity: critical
+    description: >
+      Framing plans with the wind bracing / braced wall design per the 2024 IRC
+      as amended. Austin's governing lateral load case is WIND — a plan set
+      carrying California seismic shear-wall and holdown schedules does not
+      demonstrate compliance here.
+
+  - id: energy_compliance_iecc
+    name: "2024 IECC Energy Compliance Documentation"
+    aliases:
+      - energy compliance
+      - iecc
+      - energy code
+      - rescheck
+      - insulation schedule
+      - u-factor
+    required: always
+    severity: high
+    description: >
+      Energy compliance under the 2024 IECC as adopted, showing envelope
+      assemblies, insulation R-values, fenestration U-factor and SHGC, and
+      duct/air sealing. Austin does NOT use Title 24 or CF1R forms; a CF1R in
+      the packet indicates a plan set drawn for the wrong jurisdiction.
+
+  - id: tree_survey_protection
+    name: "Tree Survey and Protection Plan"
+    aliases:
+      - tree survey
+      - tree plan
+      - protected tree
+      - heritage tree
+      - critical root zone
+      - tree protection fencing
+    required: always
+    severity: high
+    description: >
+      Location, trunk diameter (measured 4.5 ft above grade), and species of
+      trees on and adjacent to the site, with critical root zones and
+      protective fencing. Trees ≥19" are Protected (§25-8-621 permit to
+      remove); ≥24" of listed species (live oak, Texas ash, pecan) are Heritage
+      and removal is prohibited except under §25-8-641.
+
+  - id: austin_energy_service_application
+    name: "Austin Energy Service Planning Application (BSPA / ESPA)"
+    aliases:
+      - austin energy
+      - bspa
+      - espa
+      - building service planning
+      - electric service planning
+    required: always
+    severity: high
+    description: >
+      A BSPA is required when a new structure is added or a structure's
+      exterior is modified; an ESPA is required for every address that will
+      have a meter. Austin Energy is a city department, so this review sits
+      inside the permit path and will hold the permit if unresolved.
+
+  # ── Conditional ───────────────────────────────────────────────────────────
+  - id: structural_calculations
+    name: "Structural Calculations or Structural Verification Report"
+    aliases:
+      - structural calculations
+      - structural verification report
+      - engineer stamped
+      - sealed calculations
+    required: conditional
+    condition: add_structural_calcs_required
+    severity: high
+    description: >
+      Engineer-sealed calculations for spans, beams and connections outside the
+      prescriptive IRC tables. Austin accepts a Structural Verification Report
+      as an alternative to full structural drawings on qualifying projects.
+
+  - id: historic_review_documentation
+    name: "Historic Review Documentation (structure 45+ years old)"
+    aliases:
+      - historic
+      - historic district
+      - historic review
+      - preservation
+      - year built
+    required: conditional
+    condition: atx_structure_45_years_or_older
+    severity: high
+    description: >
+      Austin routes applications to Historic Preservation review when the
+      structure is 45 years or older or lies in a historic district — a
+      threshold that captures much of the urban core. Provide the construction
+      date and any prior historic determinations.
+
+  - id: floodplain_erosion_documentation
+    name: "Floodplain / Erosion Hazard Zone Documentation"
+    aliases:
+      - floodplain
+      - flood plain
+      - base flood elevation
+      - erosion hazard
+      - fema
+      - firm panel
+    required: conditional
+    # Gated on the FLOOD, not the envelope. This read
+    # atx_exterior_envelope_change, which every addition sets, so a lot
+    # explicitly outside the floodplain with the nearest creek half a mile
+    # away still owed this document and was penalised for not having it.
+    # The description below always said the right rule; the condition did
+    # not implement it.
+    condition: atx_in_floodplain_or_erosion_zone
+    severity: medium
+    description: >
+      Required when the property is in or within 100 ft of the 100-year
+      floodplain, or within 100 ft of a creek/stream centerline (Erosion Hazard
+      Zone). Austin's creek network captures many lots that do not appear to be
+      waterfront — determine this from city mapping, not by inspection.
+
+  - id: egress_window_schedule
+    name: "Egress Window Schedule (new sleeping rooms)"
+    aliases:
+      - egress window
+      - emergency escape
+      - window schedule
+      - bedroom egress
+    required: conditional
+    condition: add_new_bedroom
+    severity: high
+    description: >
+      Net clear opening area, opening height and width, and sill height above
+      finished floor for each new sleeping room, per the 2024 IRC as amended.
+
+  - id: mep_plans
+    name: "Electrical / Plumbing / Mechanical Plans"
+    aliases:
+      - electrical plan
+      - plumbing plan
+      - mechanical plan
+      - panel schedule
+      - hvac plan
+    required: conditional
+    condition: add_new_plumbing
+    severity: high
+    description: >
+      Trade plans for the added scope — panel schedule and load calculation
+      (2023 NEC), fixture and DWV layout (2024 UPC), and equipment sizing
+      (2024 UMC). Declare these on the application under "Trade Permits
+      Required" so they issue with the building permit.
